@@ -32,6 +32,9 @@ void vk_upscale_viewport(VkViewport *v);
 int vk_upscale_skip_draw(VkExec *ex);
 void vk_upscale_frame(void);   // each present (vk_backend.c present_image)
 int vk_upscale_on(void);       // the upscaler runs (backend up, setting unchanged since start), as of the last present
+// The upscaler chosen at start does not run: its backend did not come up (its library missing, or a card without it) or
+// failed since; the game's own scaling draws the picture then (the menu's Upscaler note).
+int vk_upscale_unusable(void);
 const char *vk_upscale_mode(void);   // "DLAA", "Quality", ... as the upscaler last ran; NULL while off (overlay)
 // A draw of the scene (with its depth, between the G-buffer and the post passes) on a frame the upscaler runs on: the
 // draws the motion passes below look at.

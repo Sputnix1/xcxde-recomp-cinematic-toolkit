@@ -117,7 +117,9 @@ Every guest thread is a host thread. XCX assumes Horizon's scheduler: three appl
   and the application pool to match. When the window is larger than the output, `vk_fsr.c` runs AMD FSR 1 (EASU,
   RCAS) on the present.
 - DLSS (`upscaler = dlss`, read at start; ported from TotK Recomp's `vk_dlaa.c`). NVIDIA DLSS through the driver's
-  NGX core loaded at run time (no SDK code compiled in), with `nvngx_dlss.dll` next to the exe. `vk_upscale.c` is the
+  NGX core loaded at run time (no SDK code compiled in), with `nvngx_dlss.dll` next to the exe (on Linux
+  `libnvidia-ngx-dlss.so.<version>`, from `lib/Linux_x86_64/rel` of github.com/NVIDIA/DLSS; the setup does not fetch it;
+  without it the game's own scaling draws the picture and the menu's Upscaler row says so). `vk_upscale.c` is the
   part any temporal upscaler shares (the frame analysis, jitter, motion vectors, bias mask, work images and output
   pass); `vk_dlss.c` is the NGX backend behind its `VkUpscaler` interface (`vk_upscale.h`). DLSS replaces the
   game's FXAA draw, which is also its scaling draw: it reads the post-processed light target at the scene size and

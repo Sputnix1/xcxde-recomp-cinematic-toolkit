@@ -135,6 +135,8 @@ static int dl_active(void) { return avail && !D.failed && D.on; }
 
 int vk_upscale_on(void) { return dl_active(); }
 
+int vk_upscale_unusable(void) { return started() && (!avail || D.failed); }
+
 static int depth32(VkFormat f);
 int vk_upscale_scene_draw(const VkExec *ex) {
     return dl_active() && D.gbuf && !D.post && !D.done && ex->depth.image && ex->depth.image == D.depth.image &&

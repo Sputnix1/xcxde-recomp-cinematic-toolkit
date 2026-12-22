@@ -60,6 +60,7 @@ void vk_queue_unlock(void);
 void res_sizes(unsigned out[2], unsigned scene[2]);
 double frame_step_limit_hz(void);
 const char *vk_upscale_mode(void);   // vk_upscale.c: the mode the upscaler last ran in ("DLAA", "Native AA", "Quality", ...); NULL while off
+int vk_upscale_unusable(void);         // vk_upscale.c: the one chosen at start could not run
 const char *vk_upscale_started(void);   // vk_upscale.c: the temporal upscaler chosen at start ("dlss", "fsr4"), NULL none
 int rt_day_length_state(void);
 int rt_battle_results_available(void);
@@ -704,6 +705,14 @@ static const char *present_note(void) {
     return note;
 }
 
+// Under the Upscaler value when the temporal upscaler chosen at start could not run: the game's own scaling draws the
+// picture then, which looks like a low resolution with a small render scale, and only the log said why.
+static const char *upscaler_note(void) {
+    const char *s = vk_upscale_started();
+    if (!s || strcmp(cfg_value("XCX_UPSCALER"), s) || !vk_upscale_unusable()) return nullptr;
+    return menu_text(UI_MENU_UPSCALER_DLSS_OFF);
+}
+
 // ---- the tabs. Each holds one kind of setting, so a new one has an obvious place: Display how the picture reaches the
 // monitor, Graphics what the game draws, Game how it plays, Sound what it sounds like.
 
@@ -895,7 +904,7 @@ static void tab_graphics(float scale) {
     row_render_scale();
     static const UiTextId up[] = {UI_MENU_UPSCALER_FSR, UI_MENU_UPSCALER_BILINEAR, UI_MENU_UPSCALER_DLSS,
                                   UI_MENU_UPSCALER_FSR4};   // in the order of cfg_rows/graphics.inc's values
-    opt_choice("XCX_UPSCALER", UI_MENU_UPSCALER, up, 4, UI_MENU_UPSCALER_DESC);
+    opt_choice("XCX_UPSCALER", UI_MENU_UPSCALER, up, 4, UI_MENU_UPSCALER_DESC, upscaler_note());
     opt_slider("XCX_SHARPNESS", UI_MENU_SHARPNESS, 0, 100, UI_MENU_SHARPNESS_DESC, 5, "%.0f %%");
     static const UiTextId aniso[] = {UI_MENU_ANISO_GAME, UI_MENU_ANISO_2X, UI_MENU_ANISO_4X, UI_MENU_ANISO_8X,
                                      UI_MENU_ANISO_16X};
