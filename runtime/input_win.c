@@ -16,6 +16,9 @@
 #include "nvn_api.h"
 #include "ui/menu.h"
 #include "vk.h"
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
+#include "fc_win.h"
+#include "ui/freecam_ui.h"
 
 // Win32 virtual key of a key id (the one place that knows them), 0 for an id without a key.
 static int key_vk(int key) {
@@ -84,6 +87,10 @@ uint32_t input_key_char(int key) {
 // ---- mouse camera: raw motion accumulated by the window thread, one stick sample per presented frame
 static volatile LONG intent_dx, intent_dy;
 static volatile LONG mouse_dx, mouse_dy;   // raw counts since the last frame sample
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
+static volatile LONG fc_dx, fc_dy;         // the same motion for the freecam (ikb_freecam_mouse_take)
+static volatile LONG fc_wheel;             // vertical wheel motion for the freecam, 1/100 notches
+static int32_t fc_wheel_rest;              // window thread: what a fine-grained wheel sent short of a hundredth
 static volatile LONG cur_captured;         // cursor hidden and confined to the client area
 static volatile LONG cur_active;           // WM_ACTIVATEAPP: the window's application is active
 // Bits: CUR_REL, released until a client click: from the start, by Esc, or by activation with a click on the title bar
@@ -149,6 +156,9 @@ int input_window_msg(HWND h, UINT m, WPARAM w, LPARAM l, LRESULT *res) {
             }
             InterlockedAdd(&mouse_dx, ri.data.mouse.lLastX);
             InterlockedAdd(&mouse_dy, ri.data.mouse.lLastY);
+            // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
+            InterlockedAdd(&fc_dx, ri.data.mouse.lLastX);
+            InterlockedAdd(&fc_dy, ri.data.mouse.lLastY);
         }
         break;   // DefWindowProc must see WM_INPUT for cleanup
     }
@@ -161,8 +171,24 @@ int input_window_msg(HWND h, UINT m, WPARAM w, LPARAM l, LRESULT *res) {
     case WM_KEYDOWN:   // Esc is unbound in the game layout: it releases the cursor and opens the menu (menu_window_msg)
         if (w == VK_ESCAPE && !(cur_rel & CUR_REL)) { cur_rel_update(rel_esc); cursor_update(h); }
         break;
-    case WM_LBUTTONDOWN: case WM_RBUTTONDOWN: case WM_MBUTTONDOWN:   // client area only; poll_merged drops the click
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
+    // The right button over the picture with the freecam's panels shown looks around while held, as in input_sdl.c
+    case WM_RBUTTONDOWN: case WM_RBUTTONUP:
+        if (freecam_ui_mouse_button(1, m == WM_RBUTTONDOWN)) {
+            if (m == WM_RBUTTONDOWN) SetCapture(h);   // the release still comes here when the cursor leaves
+            else ReleaseCapture();
+            cur_rel_update(rel_clear);
+            cursor_update(h);
+            break;
+        }
+        if (m == WM_RBUTTONUP) break;
+        __attribute__((fallthrough));   // a click that is not mouse look captures, as before
+    case WM_LBUTTONDOWN: case WM_MBUTTONDOWN:   // client area only; poll_merged drops the click
         if (cur_rel & CUR_REL) { cur_rel_update(rel_clear); cursor_update(h); }
+        break;
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
+    case WM_MOUSEWHEEL:
+        InterlockedAdd(&fc_wheel, fc_win_wheel(&fc_wheel_rest, GET_WHEEL_DELTA_WPARAM(w)));
         break;
     case WM_MOUSEACTIVATE:   // sent before WM_ACTIVATEAPP: a title bar or border click must not capture
         if (LOWORD(l) != HTCLIENT) cur_rel_update(rel_title);
@@ -242,7 +268,10 @@ int ikb_glyph_key(int key) {
 }
 
 int ikb_intent_down(int key) { return ikb_down(key); }
-// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 
-// The freecam (freecam.c) is a Linux-only personal feature: no motion here.
-void ikb_freecam_mouse_take(int32_t *dx, int32_t *dy, double *wheel) { *dx = *dy = 0; *wheel = 0; }
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
+void ikb_freecam_mouse_take(int32_t *dx, int32_t *dy, double *wheel) {
+    *dx = InterlockedExchange(&fc_dx, 0);
+    *dy = InterlockedExchange(&fc_dy, 0);
+    *wheel = InterlockedExchange(&fc_wheel, 0) / 100.0;
+}

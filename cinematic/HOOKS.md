@@ -24,7 +24,8 @@ When moving to a newer upstream: merge, fix the conflicts, change the line above
 | `runtime/host.h` | hook | `uint32_t rt_load_menu_loads(void);` | Declarations the toolkit uses: the fixed step, save loads, the clock speed. |
 | `runtime/input.c` | hook | `fc_kb_gate(&kb_latched, fc_keyboard_owned(freecam_on(), freecam_suspended()), any)` | The keyboard flies the freecam while the gamepad drives the player. |
 | `runtime/input_sdl.c` | hook | `void ikb_freecam_mouse_take(int32_t *dx, int32_t *dy, double *wheel)` | Mouse look, the wheel and the panels' right button on Linux. |
-| `runtime/input_win.c` | hook | `void ikb_freecam_mouse_take(int32_t *dx, int32_t *dy, double *wheel)` | The same on Windows. |
+| `runtime/input_win.c` | hook | `if (freecam_ui_mouse_button(1, m == WM_RBUTTONDOWN)) {` | Mouse look, the wheel and the panels' right button on Windows. |
+| `runtime/ui/menu_win.cpp` | hook | `static int fc_panels_msg(UINT m, WPARAM w, LPARAM l, LRESULT *res)` | The panels' keys, typed text and cursor shapes on Windows. |
 | `runtime/input_wsys.h` | hook | `void ikb_freecam_mouse_take(int32_t *dx, int32_t *dy, double *wheel);` | Its declaration. |
 | `runtime/load_menu.c` | hook | `uint32_t rt_load_menu_loads(void)` | Counts loads from the menu, so actor handles from before a load count as lost. |
 | `runtime/main.c` | hook | `freecam_test_init();` | The test plans' freecam lines. |

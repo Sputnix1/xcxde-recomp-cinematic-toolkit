@@ -74,6 +74,7 @@ TESTS = [
     (['cinematic/tests/hooks_listed_test.py', '-v'], BOTH, [r'is not in this clone'], 'every change to upstream files listed'),
     (['cinematic/tests/freecam_fly_test.py', '-v'], BOTH, [], "the freecam's pose maths, flight and keyboard gate"),
     (['cinematic/tests/freecam_seq_test.py', '-v'], BOTH, [], "the freecam sequencer's model, files and playback"),
+    (['cinematic/tests/freecam_win_test.py', '-v'], BOTH, [], "the Windows input's wheel notches and typed text"),
     (['tests/party_slots_test.py', '-v'], BOTH, [], 'party entries held by a co-op add-on'),
     (['tests/coop_wire_test.py', '-v'], BOTH, [], "the co-op datagram's header, and splitting and joining messages"),
     (['tests/coop_hub_test.py', '-v'], BOTH, [], "the co-op hub: a room's members and the forwarding between them"),
