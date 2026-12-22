@@ -42,7 +42,7 @@ adds every minute itself, with its own carries, and the time never goes back.
   and nothing owed is carried past them.
 - **While the freecam drives the clock** (a lock, a keyed time, freeze or a game speed other than 1): the freecam
   holds the stamp itself, just before the game's update, and runs the clock at its game speed times Day length's
-  speed; Day length writes nothing meanwhile and starts afresh after (`runtime/xcx_clock.c`).
+  speed; Day length writes nothing meanwhile and starts afresh after (`cinematic/runtime/xcx_clock.c`).
 - **When the clock stops** (the title screen, loads): a stamp that hasn't moved for 2 real seconds counts as a stopped
   clock. Nothing is written, and both modes start afresh when it runs again.
 - **Only on 2.0.0, and only once it checks out:** before the first write it checks once a second that the clock's

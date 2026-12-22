@@ -37,6 +37,7 @@ void menu_event_mouse_pos(float x, float y);
 void menu_event_mouse_button(int button, int down);   // 0 left, 1 right, 2 middle
 void menu_event_wheel(float dx, float dy);
 void menu_event_focus(int focused);
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 void menu_event_release_keys(void);   // every key ImGui holds goes up (the window lost the focus)
 void menu_event_text(const char *utf8);   // typed text (SDL_EVENT_TEXT_INPUT)
 

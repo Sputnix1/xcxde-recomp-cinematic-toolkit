@@ -9,6 +9,7 @@ int ikb_down(int key);                        // key id (input_map.h KEY_*) held
 int ikb_escape(void);                         // Esc held (no key id: it belongs to the menu)
 int ikb_captured(void);                       // the cursor is captured for the mouse camera
 void ikb_mouse_take(int32_t *dx, int32_t *dy);   // raw mouse motion since the last call, in counts
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 void ikb_freecam_mouse_take(int32_t *dx, int32_t *dy, double *wheel);   // the freecam's own copy of the motion and the wheel
 void ikb_intent_mouse_take(int32_t *dx, int32_t *dy); // separate genuine relative-motion observation; never consumes gameplay motion
 void ikb_cursor_update(void);                 // what input_cursor_allowed says may have changed

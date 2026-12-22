@@ -1,4 +1,5 @@
-"""Verified XCX DE 2.0.0 sites for the freecam (runtime/freecam.c, docs/freecam-re.md).
+# cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
+"""Verified XCX DE 2.0.0 sites for the freecam (cinematic/runtime/freecam.c, cinematic/docs/freecam-re.md).
 
 Entry hooks on the pinned 2.0.0 main only; another build gets no hooks. Each hook reads one flag and returns while
 the freecam (or its RE probe) is off.
@@ -12,7 +13,7 @@ the freecam (or its RE probe) is off.
   three floats). It stores the eye at camera +0x0, the target at +0x140 and the roll at +0xf8, derives pitch, yaw and
   distance, then runs CAMERA. Replacing its arguments moves the camera the game renders and culls with.
 - HUD_A, HUD_B, main+0xa1f1a0 and main+0xa1f218: the UI root's render callbacks that record the layouts' draws. The
-  hook runs them with those draws left out while the HUD is hidden, and then returns (runtime/xcx_hud.c).
+  hook runs them with those draws left out while the HUD is hidden, and then returns (cinematic/runtime/xcx_hud.c).
 """
 
 BUILD = 'ec4ed46bbc4a9ebbe7ce0af7a4a8ebbc09e5724a'

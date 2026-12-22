@@ -70,6 +70,10 @@ TESTS = [
      "game's addresses: POSIX only)"),
     (['tests/online_route_test.py', '-v'], BOTH, [], "the Online routing table and the co-op add-on registration"),
     (['tests/session_answers_test.py', '-v'], BOTH, [], "the answer table for the game's online checks"),
+    # cinematic: the XCX Cinematic Toolkit's tests (cinematic/HOOKS.md)
+    (['cinematic/tests/hooks_listed_test.py', '-v'], BOTH, [r'is not in this clone'], 'every change to upstream files listed'),
+    (['cinematic/tests/freecam_fly_test.py', '-v'], BOTH, [], "the freecam's pose maths, flight and keyboard gate"),
+    (['cinematic/tests/freecam_seq_test.py', '-v'], BOTH, [], "the freecam sequencer's model, files and playback"),
     (['tests/party_slots_test.py', '-v'], BOTH, [], 'party entries held by a co-op add-on'),
     (['tests/coop_wire_test.py', '-v'], BOTH, [], "the co-op datagram's header, and splitting and joining messages"),
     (['tests/coop_hub_test.py', '-v'], BOTH, [], "the co-op hub: a room's members and the forwarding between them"),

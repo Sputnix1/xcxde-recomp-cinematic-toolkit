@@ -18,12 +18,14 @@
 #include <string.h>
 
 #include "cfg.h"
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 #include "fc_capture.h"
 #include "flight.h"
 #include "fs.h"
 #include "gfx.h"
 #include "gfx_wsys.h"
 #include "nvn_api.h"
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 #include "ui/freecam_ui.h"
 #include "ui/menu.h"
 #include "vk.h"
@@ -414,11 +416,13 @@ static void sync_barrier(VkCommandBuffer cb, VkImage img, VkImageLayout from, Vk
     vkCmdPipelineBarrier2(cb, &d);
 }
 
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 // Two pictures of the swapchain's size: the first the window as shown (the menu's test shots, vk_present_captured),
 // the second the picture before the overlay for smooth capture (fc_capture.c), both read in one present.
 static VkDeviceSize capture_bytes(void) { return (VkDeviceSize)g_sc_ext.width * g_sc_ext.height * 4; }
 static int ensure_capture_buffer(void) {
     VkCtx *c = vk_ctx();
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     VkDeviceSize need = 2 * capture_bytes();
     if (g_cap_buf && g_cap_size == need) return 1;
     free_capture();
@@ -560,19 +564,24 @@ int vk_present_captured(const uint8_t **px, int *w, int *h, VkFormat *fmt) {
     return ok;
 }
 
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 // A picture of the capture buffer as malloc'd RGBA with opaque alpha (HDR10 brought to sRGB); NULL without memory.
 static uint8_t *capture_rgba(const uint8_t *src, int w, int h) {
     size_t n = (size_t)w * (size_t)h * 4;
     uint8_t *px = malloc(n);
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     if (!px) return NULL;
     int bgra = g_sc_fmt == VK_FORMAT_B8G8R8A8_UNORM || g_sc_fmt == VK_FORMAT_B8G8R8A8_SRGB;
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     if (g_sc_hdr) vk_hdr_to_srgb8(src, px, n / 4, g_sc_fmt == VK_FORMAT_A2R10G10B10_UNORM_PACK32);
     else for (size_t i = 0; i < n; i += 4) {
+        // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
         px[i] = src[i + (bgra ? 2 : 0)];
         px[i + 1] = src[i + 1];
         px[i + 2] = src[i + (bgra ? 0 : 2)];
         px[i + 3] = 255;
     }
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     return px;
 }
 
@@ -709,6 +718,7 @@ static void present_image(VkImage src, VkImageLayout layout, VkFormat fmt, int w
     int overlay = g_sc_view[idx] &&
                   menu_overlay_frame(__atomic_load_n(&gfx_counters.frames, __ATOMIC_RELAXED), &mt, &menu_shot);
     int cap = (g_capture || menu_shot) && ensure_capture_buffer();
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     int fcap = fc_capture_take();   // a smooth capture frame: copied before the overlay, so no panel or menu is in it
     if (fcap && !ensure_capture_buffer()) fcap = 0, fc_capture_frame(NULL, 0, 0);
     int thumb = g_th_n && ensure_thumbs();
@@ -730,6 +740,7 @@ static void present_image(VkImage src, VkImageLayout layout, VkFormat fmt, int w
     const int rect[4] = {cx, cy, cw, ch};
     int to[4];   // where the picture goes in the swapchain image: {x, y, w, h}
     gfx_fit_rect(cw, ch, (int)g_sc_ext.width, (int)g_sc_ext.height, to);
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     freecam_ui_game_rect(cw, ch, (int)g_sc_ext.width, (int)g_sc_ext.height, to);   // docked beside the freecam's panels
     if (to[2] != (int)g_sc_ext.width || to[3] != (int)g_sc_ext.height) {   // black bars beside or above and below it
         VkClearColorValue black = {.float32 = {0, 0, 0, 1}};
@@ -768,6 +779,7 @@ static void present_image(VkImage src, VkImageLayout layout, VkFormat fmt, int w
     VkImageLayout last = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
     VkPipelineStageFlags2 last_stage = VK_PIPELINE_STAGE_2_TRANSFER_BIT;
     VkAccessFlags2 last_write = VK_ACCESS_2_TRANSFER_WRITE_BIT;
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     if (fcap) {   // the picture as the game made it, before any overlay (fc_capture.c)
         sync_barrier(cb, dst, last, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, last_stage, last_write,
                      VK_PIPELINE_STAGE_2_TRANSFER_BIT, VK_ACCESS_2_TRANSFER_READ_BIT);
@@ -854,9 +866,11 @@ static void present_image(VkImage src, VkImageLayout layout, VkFormat fmt, int w
     g_last.src = src, g_last.layout = layout, g_last.fmt = fmt, g_last.w = w, g_last.h = h;
     g_last.has_crop = crop != NULL;
     if (crop) memcpy(g_last.crop, crop, sizeof g_last.crop);
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     if (cap || fcap) {
         vkWaitForFences(c->device, 1, &g_fence[slot], VK_TRUE, 5000000000ull);
         vmaInvalidateAllocation(c->vma, g_cap_alloc, 0, VK_WHOLE_SIZE);
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     }
     if (cap) {
         g_cap_w = (int)g_sc_ext.width;
@@ -864,6 +878,7 @@ static void present_image(VkImage src, VkImageLayout layout, VkFormat fmt, int w
         g_cap_valid = 1;
         if (menu_shot) save_capture(menu_shot);
     }
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     // the writers' queue may be full: the present waits for it (fc_capture.c), so no captured frame is dropped
     if (fcap) fc_capture_frame(capture_rgba(g_cap_ptr + capture_bytes(), (int)g_sc_ext.width, (int)g_sc_ext.height),
                                (int)g_sc_ext.width, (int)g_sc_ext.height);

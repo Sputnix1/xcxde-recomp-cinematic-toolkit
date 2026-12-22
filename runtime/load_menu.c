@@ -50,6 +50,7 @@ extern const char rt_game_name[];
 static atomic_flag init_lock = ATOMIC_FLAG_INIT;
 static atomic_uintptr_t children;   // the two child rows, process lifetime
 static int load_pending;            // a Load request made from the menu has not ended yet (game thread only)
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 static uint32_t loads;               // loaded games started from the menu
 uint32_t rt_load_menu_loads(void) { return __atomic_load_n(&loads, __ATOMIC_RELAXED); }
 
@@ -135,6 +136,7 @@ int rt_load_menu_handler(Cpu *c) {
             if (outcome > 0 && !memcmp((const void *)(uintptr_t)CONTINUE_SCRIPT, "fld_continue", 13)) {
                 mod_state_menu_load();   // the world loads again for this save, as after the title
                 rt_call(c, F_RUN_FIELD_SCRIPT, 1, CONTINUE_SCRIPT);
+                // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
                 __atomic_add_fetch(&loads, 1, __ATOMIC_RELAXED);
                 rt_log("load menu: started fld_continue");
             }

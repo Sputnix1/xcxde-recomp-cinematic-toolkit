@@ -58,6 +58,7 @@ import battle_results  # noqa: E402
 import battle_music  # noqa: E402
 import dev_warp  # noqa: E402
 import render_lists  # noqa: E402
+# cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 import freecam  # noqa: E402
 import load_menu  # noqa: E402
 import romfs_mods  # noqa: E402
@@ -258,6 +259,7 @@ class Emitter:
         self.load_menu = load_menu.verified(mod)
         self.dev_warp = dev_warp.verified(mod)
         self.render_lists = render_lists.verified(mod)
+        # cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
         self.freecam = freecam.verified(mod)
         self.romfs_mods = romfs_mods.verified(mod)
         self.mod_state = mod_state.verified(mod)
@@ -500,6 +502,7 @@ class Emitter:
                 raise ValueError(f'Session test: hook site {entry:#x} is in a function with an unresolved jump')
             if self.native_ui and native_ui.entry(mod, entry):
                 raise ValueError(f'Native UI: hook site {entry:#x} is in a function with an unresolved jump')
+            # cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
             if self.freecam and freecam.entry(mod, entry):
                 raise ValueError(f'Freecam: hook site {entry:#x} is in a function with an unresolved jump')
             fb = f'fb_{entry:x}'
@@ -525,6 +528,7 @@ class Emitter:
                 out.append('    ' + hook)
             if self.render_lists and (hook := render_lists.entry(mod, entry)):
                 out.append('    ' + hook)
+            # cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
             if self.freecam and (hook := freecam.entry(mod, entry)):
                 out.append('    ' + hook)
             if self.mod_state and (hook := mod_state.entry(mod, entry)):
@@ -1022,6 +1026,7 @@ def main():
     regions.validate_patches(table)
     session_test.validate_patches(table)
     native_ui.validate_patches(table)
+    # cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     freecam.validate_patches(table)
     if args.mod_menu_hook:
         mod_menu.validate_patches(table)

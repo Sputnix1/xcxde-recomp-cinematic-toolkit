@@ -13,6 +13,7 @@ extern "C" {
 #include "input.h"
 #include "input_sdl.h"
 #include "ui/menu.h"
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 #include "ui/freecam_ui.h"
 }
 
@@ -40,6 +41,7 @@ static ImGuiKey key_of(SDL_Scancode sc) {
     }
 }
 
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 // The cursor shape the freecam's panels ask for (a resize arrow over a clip's edge): set on each mouse motion, the
 // shape lags the layout by a frame at most. SDL keeps the system cursors for the process's lifetime.
 static void fc_cursor(void) {
@@ -64,6 +66,7 @@ static void fc_cursor(void) {
 extern "C" void menu_sdl_event(const SDL_Event *e) {
     float d = (float)gfx_window_sdl_density();
     bool text = menu_text_active(), ui = text || menu_is_open();   // ui: the mouse goes to the menu or the entry
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     bool fc = !ui && freecam_ui_visible();   // the freecam's panels: the mouse, and the keys while they type
     if (fc && freecam_ui_wants_keyboard()) {   // a panel field is typed into: the keys and text are its own,
         if (e->type == SDL_EVENT_TEXT_INPUT) {  // Esc included (it cancels the edit, not open the menu)
@@ -115,6 +118,7 @@ extern "C" void menu_sdl_event(const SDL_Event *e) {
         if (ImGuiKey k = key_of(e->key.scancode)) menu_event_key(k, e->type == SDL_EVENT_KEY_DOWN);
         return;
     case SDL_EVENT_MOUSE_MOTION:
+        // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
         fc_cursor();
         if (ui) menu_event_mouse_pos(e->motion.x * d, e->motion.y * d);
         return;
@@ -133,6 +137,7 @@ extern "C" void menu_sdl_event(const SDL_Event *e) {
         return;
     case SDL_EVENT_WINDOW_FOCUS_GAINED:
     case SDL_EVENT_WINDOW_FOCUS_LOST:
+        // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
         // Not for the freecam's panels: a focus flip while a field starts editing (text input on X11 input methods)
         // would end the edit, and losing the window's focus costs them nothing.
         if (!menu_is_open() && !text) {

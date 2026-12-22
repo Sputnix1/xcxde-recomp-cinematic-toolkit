@@ -25,6 +25,7 @@
 #include "backends/imgui_impl_vulkan.h"
 #include "ui/binds_page.h"
 extern "C" {
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 #include "freecam.h"
 #include "input_glyphs.h"
 }
@@ -51,6 +52,7 @@ extern "C" {
 #include "target_lines.h"
 #include "test_hooks.h"
 #include "bug_report.h"
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 #include "ui/freecam_ui.h"
 #include "ui/menu.h"
 #include "ui_text.h"
@@ -137,6 +139,7 @@ extern "C" void menu_quit_prompt(void) {
     rt_log("menu: quit prompt");
 }
 
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 // ---- events from the window adapter, queued while the menu or the freecam's panels are open; the present path
 // hands them to ImGui
 enum { EV_KEY, EV_POS, EV_BUTTON, EV_WHEEL, EV_FOCUS, EV_CHAR, EV_RELEASE, EV_MAX = 256 };
@@ -146,6 +149,7 @@ static Ev ev_q[EV_MAX];
 static int ev_n;
 
 static void push(Ev e) {
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     if (!menu_is_open() && !menu_text_active() && !freecam_ui_visible()) return;   // also the freecam's panels
     plat_mutex_lock(&ev_lock);
     if (e.type == EV_POS && ev_n && ev_q[ev_n - 1].type == EV_POS) ev_q[ev_n - 1] = e;   // only the newest position
@@ -158,6 +162,7 @@ extern "C" void menu_event_mouse_pos(float x, float y) { push({EV_POS, 0, 0, x, 
 extern "C" void menu_event_mouse_button(int button, int down) { push({EV_BUTTON, button, down, 0, 0}); }
 extern "C" void menu_event_wheel(float dx, float dy) { push({EV_WHEEL, 0, 0, dx, dy}); }
 extern "C" void menu_event_focus(int focused) { push({EV_FOCUS, focused, 0, 0, 0}); }
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 extern "C" void menu_event_release_keys(void) { push({EV_RELEASE, 0, 0, 0, 0}); }
 extern "C" void menu_event_text(const char *utf8) {
     uint16_t u[64];
@@ -175,6 +180,7 @@ static void drain_events(ImGuiIO &io) {
     for (int i = 0; i < n; i++) {
         const Ev &e = q[i];
         switch (e.type) {
+        // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
         case EV_KEY:
             io.AddKeyEvent((ImGuiKey)e.a, e.b != 0);
             // ImGui reads Ctrl and Shift from their modifier keys (Ctrl+A selects a field's text, Ctrl+click types
@@ -187,6 +193,7 @@ static void drain_events(ImGuiIO &io) {
         case EV_WHEEL: io.AddMouseWheelEvent(e.x, e.y); break;
         case EV_FOCUS: io.AddFocusEvent(e.a != 0); break;
         case EV_CHAR: io.AddInputCharacterUTF16((ImWchar16)e.a); break;
+        // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
         case EV_RELEASE: io.ClearInputKeys(); break;
         }
     }
@@ -2720,6 +2727,7 @@ static void seen_frame(ImGuiContext *ctx) {
 }
 
 void ImGuiTestEngineHook_ItemAdd(ImGuiContext *ctx, ImGuiID id, const ImRect &bb, const ImGuiLastItemData *) {
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     freecam_ui_item_add(ctx, id, bb);   // the freecam panels' layout check (freecam_ui.cpp)
     seen_frame(ctx);
     int &n = g_nseen[g_seen_cur];
@@ -2728,6 +2736,7 @@ void ImGuiTestEngineHook_ItemAdd(ImGuiContext *ctx, ImGuiID id, const ImRect &bb
     s.id = id, s.bb = bb, s.label[0] = 0;
 }
 void ImGuiTestEngineHook_ItemInfo(ImGuiContext *ctx, ImGuiID id, const char *label, ImGuiItemStatusFlags) {
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     freecam_ui_item_info(ctx, id, label);
     seen_frame(ctx);
     if (!label) return;
@@ -3764,12 +3773,14 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
         report_start(g_test.report_save, false);
     }
     if (g_perf_save.exchange(0)) cfg_save();
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     freecam_tick(0);   // freecam.c: flight, hotkeys and the sequencer, on this thread with its panel (freecam_ui.cpp)
     freecam_ui_frame(frame);
     perf_tick(plat_now_ns(), t);
     bool open = g_open.load(std::memory_order_relaxed);
     if (TEST_HOOKS_ON()) plan_frame(frame);
     bool text = g_text.load(std::memory_order_acquire);
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     // the freecam's panels shown this call and not the last (F4, the end of playback, the menu closed)
     static bool fc_shown;
     bool fc_now = !open && !text && freecam_ui_visible(), fc_fresh = fc_now && !fc_shown;
@@ -3788,6 +3799,7 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
             set_open(1);
             open = true;
         } else if (!g_perf_mode && prep_pct < 0 &&
+                   // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
                    !(TEST_HOOKS_ON() && (plan_in_step() || rt_perf_step_status(NULL, 0))) && !target_lines_live() &&
                    !freecam_ui_visible()) {   // cinematic: the freecam's panels draw on the overlay
             // nothing to show (no overlay, no preparation progress, no test plan or perf stepper box, no target arcs):
@@ -3837,6 +3849,7 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
     io.DeltaTime = (float)(dt < 1e-4 ? 1e-4 : dt > 0.1 ? 0.1 : dt);
     g_last_ns = t0;
     int pad = 0;
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     if (!open && !text) {   // the overlay alone: no input reaches ImGui, except for the freecam's panels
         if (freecam_ui_visible()) {
             // Shown again (F4, the end of playback, the menu closed): what ImGui last knew of the keys and buttons is
@@ -3888,6 +3901,7 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
         layout_quit(t->width, t->height);
     } else if (open) {
         layout_menu(t->width, t->height, scale);
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     } else {
         freecam_ui_layout(frame, (int)t->width, (int)t->height, t->image_w, t->image_h, scale);
         if (!*shot) *shot = freecam_ui_test_shot();

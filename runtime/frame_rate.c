@@ -82,6 +82,7 @@ static int xcx_rate = -2;
 static _Atomic uint32_t *xcx_words;
 static int xcx_cut;   // a cutscene runs at 30 fps: the step stays 1/30 s
 
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 // Smooth capture (fc_capture.c through freecam.c freecam_set_fixed_step; spec section 6): while set, every frame
 // steps exactly this many seconds instead of the measured average, so a slow frame neither steps the game further
 // (the real-time catch-up, up to STEP_MAX_S) nor shortens the next ones: slow frames cost wall time, not motion. The
@@ -249,8 +250,10 @@ uint64_t frame_step_cap_ns(void) {
     if (xcx_words) {   // every frame: the cutscene state, and for "display" the window's measured rate, which settles late
         int cut = hz > 30 && xcx_cutscene();
         if (cut != xcx_cut) sample_count = sample_next = 0;   // the average starts again at the new rate
+        // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
         double fixed = fixed_s;
         if (cut) xcx_rate_store(60, 30);
+        // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
         else if (fixed > 0) xcx_rate_store(1 / fixed, 1 / fixed);
         else if (xcx_cut || !sample_count) xcx_rate_store(hz, hz);   // until frame_step_present has samples again
         xcx_cut = cut;
@@ -364,6 +367,7 @@ static void world_clock(double dt, double step) {
 void frame_step_present(uint64_t display_ns, int interval) {
     frame_limit_live();
     double step = 0, dt = last_ns ? (double)(display_ns - last_ns) * 1e-9 : 0;
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     double fixed = fixed_s;
     if ((step_word || xcx_words) && fixed > 0) {   // smooth capture: the fixed step, and the average starts again after it
         sample_count = sample_next = 0;

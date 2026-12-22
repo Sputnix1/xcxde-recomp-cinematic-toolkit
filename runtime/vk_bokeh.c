@@ -1,6 +1,7 @@
 // Depth of field in play, the menu's "Depth of field" row (XCX_BOKEH = off | horizon | vista | portrait, live): our own
 // depth of field that keeps the distance soft while the player runs around, with disc-shaped bokeh on far highlights.
 // The game's own (cutscene) depth of field is left as it is. Off records nothing.
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 // The freecam drives the same effect continuously (vk_bokeh_override; spec section 7): a focus distance where the blur
 // starts and a strength that scales it (fc_math.h fc_dof_look), in place of the preset while it is on. The look is
 // chosen once per frame, as the frame begins (choose), so a frame never mixes two; a smooth capture's frames take the
@@ -17,6 +18,7 @@
 // 3. shaders/bokeh_comp.comp: back to full size into an RGBA16F image, the game's own value wherever the radius is
 //    under half a pixel; a 1:1 blit writes it into the light target (the back end's images are not storage images).
 // The sky (where nothing wrote depth: space, the moons, the stars) stays sharp unless XCX_BOKEH_SKY = 1; far land next to
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 // it still spreads its blur over it, and takes it in as the background at its own edge, so silhouettes stay soft. The
 // freecam's look always blurs the sky and the clouds as the farthest thing in the picture (sky_blurs).
 // The interface is drawn after this into the output target, so it is never blurred; markers the game draws into the
@@ -35,6 +37,7 @@
 #include "bokeh_comp_spv.h"
 #include "bokeh_down_spv.h"
 #include "cfg.h"
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 #include "fc_capture.h"
 #include "fc_math.h"
 #include "host.h"
@@ -73,6 +76,7 @@ static struct {
     float a, b;              // the projection's depth row
     // the setting
     unsigned seen;
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     int preset;              // XCX_BOKEH's MODE_*
     int mode;                // MODE_* in effect this frame: the preset's, or MODE_FREECAM (choose)
     int sky;                 // XCX_BOKEH_SKY: the sky blurs too
@@ -81,11 +85,13 @@ static struct {
     uint64_t frames, mask_frames;
 } K = {.seen = ~0u};
 
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 enum { MODE_OFF, MODE_HORIZON, MODE_VISTA, MODE_PORTRAIT, MODE_FREECAM };   // the menu's order, then the freecam's
 static const char *const MODE_NAME[] = {"off", "horizon", "vista", "portrait", "the freecam's"};
 // Horizon: only the horizon softens. Vista: sharp to a few hundred metres, soft by the horizon. Portrait: sharp to
 // about a hundred metres, larger discs. (A stronger step from 12 m to 120 m was too much to play with: dropped.)
 static const Look LOOKS[] = {{0, 0, 0, 0}, {800, 3000, 8, 6}, {300, 1500, 10, 6}, {100, 600, 12, 8}};
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 #define FREECAM_BOOST 8.0f   // the freecam's highlight weight, the portrait preset's
 
 // vk_bokeh_override's request, from any thread: on, and the focus and strength as two floats in one word, so a frame
@@ -132,11 +138,13 @@ static void read_setting(void) {
     int clouds = cfg_bool("XCX_BOKEH_CLOUDS");
     if (clouds != K.clouds) rt_log("bokeh: the clouds %s", clouds ? "blur too" : "stay sharp");
     K.clouds = clouds;
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     if (mode == K.preset) return;
     const Look *l = &LOOKS[mode];
     if (mode) rt_log("bokeh: %s (start %.0f m, full at %.0f m, radius %.0f px at 1440p)", MODE_NAME[mode], l->start,
                      l->end, l->size);
     else rt_log("bokeh: off");
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     K.preset = mode;
 }
 
@@ -169,6 +177,7 @@ static void choose(void) {
     if ((mode == MODE_FREECAM) != (K.mode == MODE_FREECAM))
         rt_log("bokeh: the freecam's depth of field %s", mode == MODE_FREECAM ? "on" : "off, the preset's back");
     if (!mode && K.img[0]) images_free();   // off: the work images (at 1440p about 83 MB, 44 MB without the cloud images) go back, made again when on
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     K.mode = mode;
 }
 
@@ -258,6 +267,7 @@ static void images_free(void) {
 // soft-cloud images at full size. Without, the copies are not made and the mask and soft clouds are 1x1 stand-ins: every
 // binding stays valid, and the shaders neither write nor read them while the mask is off (about 39 MB less at 1440p).
 // The set follows the setting, not the frame: a frame without clouds keeps it, so it is made once, not every frame.
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 // The sky and the clouds blur in the freecam's look whatever the settings say: the sky is where nothing wrote depth,
 // which the scene's projection (an infinite far plane: its depth row a = -1) puts infinitely far away, so it takes
 // the full radius like any distant object. Kept sharp (the settings' choice for play), the far land's blur took the
@@ -364,6 +374,7 @@ static void run(VkExec *ex) {
     uint32_t w = t->width, h = t->height, hw = (w + 1) / 2, hh = (h + 1) / 2;
     VkCommandBuffer cb = ex->cb;
     if (!init()) return;
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     if (K.look.size <= 0) return;   // no blur: the picture as it is
     vk_exec_barrier(ex);   // what drew the picture is done (no pass is open here)
     if (K.retry) failed_w = failed_h = 0, K.retry = 0;
@@ -385,6 +396,7 @@ static void run(VkExec *ex) {
     int mask = K.cl == 3 && K.view[IMG_BEFORE] && K.view[IMG_AFTER];
     if (mask && !K.mask_frames++) rt_log("bokeh: the clouds were found: the cloud mask is on");
     float pc[14] = {K.a, K.b, l->start, l->end, radius, l->boost, (float)w, (float)h, (float)hw, (float)hh,
+                    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
                     (float)sky_blurs(), (float)clouds_blur(), (float)mask, 0};
     // without this frame's copies the shaders read neither (mask_on = 0), but every binding they declare stays valid
     VkImageView bf = mask ? K.view[IMG_BEFORE] : cv, af = mask ? K.view[IMG_AFTER] : cv;
@@ -414,6 +426,7 @@ static void run(VkExec *ex) {
 // detection follows vk_upscale.c vk_upscale_pass, which finds the same three points (vk_ao.c vk_ao_pass finds the
 // G-buffer the same way): a change to one belongs in the others.
 void vk_bokeh_pass(VkExec *ex) {
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     if (!K.mode || K.look.size <= 0 || K.done || (K.tried && !K.ok)) return;
     if (K.cl == 1) {   // the pass vk_bokeh_clouds ended begins again for the first cloud draw
         K.cl = 2;
@@ -457,6 +470,7 @@ void vk_bokeh_pass(VkExec *ex) {
 // Each draw: the projection from the scene's first draw with the scene depth and the camera block (vk_upscale.c reads
 // the same block for its view-projection).
 void vk_bokeh_draw(VkExec *ex) {
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     if (!K.mode || K.look.size <= 0 || !K.gbuf || K.post || K.cam_ok || !ex->depth.image || ex->depth.image != K.depth.image) return;
     const p_bind_buf *b = &ex->ubo[0][0];
     if (b->size != CAM_SIZE || !b->addr) return;
@@ -483,6 +497,7 @@ void vk_bokeh_draw(VkExec *ex) {
 // the open pass ends and the light target is copied as it is without them; vk_bokeh_pass copies it again as the next
 // pass begins, and pass 1 turns the difference into a cloud mask. Both copies are of the game's picture before its
 // tonemap, so the mask is a coverage estimate, not the clouds' colour. Not needed when the sky and the clouds both blur.
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 int vk_bokeh_wants_clouds(void) { return K.mode && K.look.size > 0 && K.gbuf && !K.post && !K.cl && clouds_apart() && K.ok; }
 
 void vk_bokeh_clouds(VkExec *ex) {
@@ -503,6 +518,7 @@ void vk_bokeh_clouds(VkExec *ex) {
     K.cl = 1;
 }
 
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 void vk_bokeh_frame(void) {
     K.gbuf = K.post = K.done = K.cam_ok = K.cl = 0;
     choose();

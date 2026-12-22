@@ -1,0 +1,39 @@
+# The freecam's time of day (cinematic/runtime/freecam.c time_of_day, cinematic/runtime/xcx_clock.c): set to dusk, locked for 10 s (the
+# clock holds), unlocked (it runs again), frozen with F5 for 5 s (the clock holds again), a keyed 06:00 to 08:00 over
+# 300 frames played, a smooth capture keyed from 06:00 to 18:00, then the freecam turned off: the log's "time of day
+# restored" line shows the packed time written back, which equals the one at entry, and the last clock line reads it.
+#   python tools/run_game.py <build> --plan cinematic/tools/plans/freecam_time.txt --fast-title \
+#       --env XCX_FREECAM_CAPTURE_DIR=<folder> --expect "time of day restored" --reject "not understood"
+nomenu
+world 15
+freecam on
+wait 60
+freecam clock
+freecam time 18:30
+wait 30
+freecam clock
+shot 1-dusk
+freecam lock on
+wait 600
+freecam clock
+shot 2-dusk-locked
+freecam lock off
+wait 300
+freecam clock
+freecam freeze on
+wait 300
+freecam clock
+freecam freeze off
+freecam time 06:00
+wait 30
+shot 3-six
+freecam timekeys 06:00 08:00 300
+freecam clock
+shot 4-eight
+freecam capture 40 30 time
+wait 60
+freecam clock
+freecam off
+wait 30
+freecam clock
+shot 5-after

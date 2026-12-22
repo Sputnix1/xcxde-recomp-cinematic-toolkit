@@ -1,4 +1,5 @@
-// Freecam (runtime/freecam.c): the cinematic camera and its sequencer. Rows: runtime/cfg_rows/README.md.
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
+// Freecam (cinematic/runtime/freecam.c): the cinematic camera and its sequencer. Rows: runtime/cfg_rows/README.md.
 CFG_ROW("FREECAM", "freecam", "1", "0|1", LIVE)                // 1: F3 turns the freecam on and off
 CFG_ROW("FREECAM_SPEED", "freecam", "8", "0.1..500", LIVE)     // base flight speed, game units per second
 CFG_ROW("FREECAM_SENS", "freecam", "1", "0.1..5", LIVE)        // mouse look sensitivity

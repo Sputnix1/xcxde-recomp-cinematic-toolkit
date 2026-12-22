@@ -9,6 +9,7 @@ CFG_KEY("MENU_GEOM")          // ui/option_rows.cpp: log each row's value column
 CFG_KEY("MENU_TEST_CAL")      // ui/menu.cpp: a test plan, one line per action, all in one boot
 CFG_KEY("MENU_TEST_CAL_AT")   // the presented frame the plan starts at (default 600)
 CFG_KEY("TEST_GPU_NAME")      // ui/menu.cpp: the first graphics card shows under this name (long values in the menu)
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 CFG_KEY("FREECAM_UI_TEST")       // ui/freecam_ui.cpp: <frame>[:<frames>] the panels at several UI scales, a picture each, then quit
 CFG_KEY("FREECAM_UI_TEST_DIR")   // where those pictures go (default: the working directory)
 CFG_KEY("FREECAM_INPUT_TEST")    // ui/freecam_ui.cpp: <frame> or "world": pushed SDL events click, type into and play the panels, then quit

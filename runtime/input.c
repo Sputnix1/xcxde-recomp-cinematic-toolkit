@@ -15,6 +15,7 @@
 #include "cfg.h"
 #include "cheats.h"
 #include "host.h"
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 #include "freecam.h"
 #include "freecam_fly.h"
 #include "ui/freecam_ui.h"
@@ -664,11 +665,13 @@ static void poll_merged(uint64_t *buttons, int32_t *lx, int32_t *ly, int32_t *rx
             }
             was_captured = cap;
             for (int k = 1; k < KEY_COUNT; k++) glyph_sample.keys[k] = down[k] && ikb_intent_down(k);
+            // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
             // The freecam flies on the keyboard and mouse while the gamepad drives the player (freecam_fly.h fc_kb_gate).
             static int kb_latched;
             int any = 0;
             for (int k = 1; k < KEY_COUNT && !any; k++) any = down[k];
             int32_t k[2];
+            // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
             if (fc_kb_gate(&kb_latched, fc_keyboard_owned(freecam_on(), freecam_suspended()), any)) {
                 b |= input_map_buttons(down);
                 input_map_stick(down, 0, k);
@@ -725,6 +728,7 @@ static void poll_merged(uint64_t *buttons, int32_t *lx, int32_t *ly, int32_t *rx
 int input_cursor_allowed(void) {
     const char *in = cfg_get("XCX_INPUT");
     // XCX_FAKE_PAD: a test window never captures the person's mouse (it ignores the mouse anyway)
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     return g_block != 1 && g_menu != 1 && mouse_sens_get() > 0 && !(in && !strcmp(in, "none")) && !freecam_ui_cursor_free() &&
            !(TEST_HOOKS_ON() && input_fake_pad_on());
 }

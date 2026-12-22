@@ -6,6 +6,7 @@
 // The capture follows the Win32 back end's rules (input_win.c): captured while the window has the focus, the mouse
 // camera is on and no text entry or menu is open; Esc releases it until a click in the window (and closing the menu
 // opened by that Esc gives it back); losing the focus releases it until the window has the focus again.
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 #include <math.h>
 #include <string.h>
 
@@ -14,6 +15,7 @@
 #include "host.h"
 #include "input.h"
 #include "input_map.h"
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 #include "ui/freecam_ui.h"
 #include "input_sdl.h"
 #include "input_wsys.h"
@@ -24,6 +26,7 @@ static volatile uint8_t key_held[KEY_COUNT], intent_held[KEY_COUNT];
 static volatile int32_t esc_held, f8_held, f12_held, lctrl_held, rctrl_held, focused;
 static volatile int32_t intent_dx, intent_dy;
 static volatile int32_t mouse_dx, mouse_dy;   // relative motion since the last ikb_mouse_take, whole counts
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 static volatile int32_t fc_dx, fc_dy;         // the same motion for the freecam (ikb_freecam_mouse_take)
 static volatile int32_t fc_wheel;             // vertical wheel motion for the freecam, 1/100 notches
 static float rem_x, rem_y;                    // window thread: the fractions SDL reported beyond them
@@ -196,6 +199,7 @@ void input_sdl_event(const SDL_Event *e) {
         if (k) key_held[k] = (uint8_t)down;
         if (k && e->button.which != SDL_TOUCH_MOUSEID && e->button.which != SDL_PEN_MOUSEID)
             intent_held[k] = (uint8_t)down;
+        // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
         if (freecam_ui_mouse_button(e->button.button == SDL_BUTTON_RIGHT, down)) plat_xchg32(&cur_rel, 0);   // look
         else if (down && (cur_rel & CUR_REL)) plat_xchg32(&cur_rel, 0);   // a click in the window captures again
         break;
@@ -210,13 +214,16 @@ void input_sdl_event(const SDL_Event *e) {
                 if (dx) plat_add32(&intent_dx, dx);
                 if (dy) plat_add32(&intent_dy, dy);
             }
+            // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
             if (dx) plat_add32(&mouse_dx, dx), plat_add32(&fc_dx, dx);
             if (dy) plat_add32(&mouse_dy, dy), plat_add32(&fc_dy, dy);
         }
         break;
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     case SDL_EVENT_MOUSE_WHEEL:
         plat_add32(&fc_wheel, (int32_t)lroundf(e->wheel.y * (e->wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -100 : 100)));
         break;
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     case SDL_EVENT_WINDOW_FOCUS_GAINED:
     case SDL_EVENT_WINDOW_FOCUS_LOST: {   // logged (bounded): text input can make some input methods flip the focus
         static int logged;
@@ -235,6 +242,7 @@ void input_sdl_event(const SDL_Event *e) {
         plat_xchg32(&rctrl_held, 0);
         break;
     }
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     }
     cursor_apply();
 }
@@ -250,6 +258,7 @@ void ikb_mouse_take(int32_t *dx, int32_t *dy) {
     *dy = plat_xchg32(&mouse_dy, 0);
 }
 
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 void ikb_freecam_mouse_take(int32_t *dx, int32_t *dy, double *wheel) {
     *dx = plat_xchg32(&fc_dx, 0);
     *dy = plat_xchg32(&fc_dy, 0);

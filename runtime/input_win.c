@@ -242,6 +242,7 @@ int ikb_glyph_key(int key) {
 }
 
 int ikb_intent_down(int key) { return ikb_down(key); }
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 
 // The freecam (freecam.c) is a Linux-only personal feature: no motion here.
 void ikb_freecam_mouse_take(int32_t *dx, int32_t *dy, double *wheel) { *dx = *dy = 0; *wheel = 0; }

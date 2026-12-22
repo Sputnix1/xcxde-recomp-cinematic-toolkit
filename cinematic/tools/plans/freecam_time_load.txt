@@ -1,0 +1,68 @@
+# A save loaded from the in-game menu's Data row while the freecam is on and has the time locked
+# (cinematic/runtime/freecam.c time_of_day, cinematic/runtime/fc_math.h fc_clock_entry_step): the log says the clock is the game's until the
+# freecam turns on again, the new save keeps its own time when the freecam turns off (no "time of day restored" line
+# there), and a freecam turned on again takes the new save's time as its entry and puts it back. The profile needs a
+# second save slot: the Load screen's cursor starts on the second slot, which the line after "loadscreen" confirms.
+#   python tools/run_game.py <build> --plan cinematic/tools/plans/freecam_time_load.txt --fast-title \
+#       --expect "a save loaded while the freecam is on" --expect "time of day restored" --reject "not understood"
+nomenu
+set FREECAM_HIDE_HUD=0
+world 15
+freecam on
+wait 60
+freecam panels
+freecam time 20:00
+freecam lock on
+wait 30
+freecam clock
+# the main menu (+), down six rows to Data, A, down to Load, A: the Load screen; A on a slot, A on Confirm
+button PLUS
+wait 60
+button DOWN
+wait 15
+button DOWN
+wait 15
+button DOWN
+wait 15
+button DOWN
+wait 15
+button DOWN
+wait 15
+button DOWN
+wait 15
+shot on-data
+button A
+wait 40
+button DOWN
+wait 20
+shot on-load
+button A
+wait 150
+shot loadscreen
+button A
+wait 60
+shot confirm
+button A
+wait 60
+shot after-a
+wait 600
+shot later
+# after the load: the lock is gone and the clock is the new save's; nothing is written back at off
+freecam clock
+freecam lock on
+freecam time 08:00
+wait 30
+freecam clock
+freecam off
+wait 30
+freecam clock
+# on again: the new save's time is the entry, a set is undone at off
+freecam on
+wait 60
+freecam clock
+freecam time 15:00
+wait 30
+freecam clock
+freecam off
+wait 30
+freecam clock

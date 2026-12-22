@@ -19,6 +19,7 @@
 #include "dev_state.h"
 #include "state_log.h"
 #include "dev_warp.h"
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 #include "freecam_probe.h"
 #include "fs.h"
 #include "romfs_mods.h"
@@ -550,6 +551,7 @@ void rt_boot(void) {
     dev_state_start();
     state_log_start();
     dev_warp_start();
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     fc_probe_init();
     cb_addr[0] = hostfn_register("<rtld loader_ready>", cb_loader_ready);
     cb_addr[1] = hostfn_register("<rtld module_inits>", cb_module_inits);

@@ -297,6 +297,8 @@ def c_string(s):
 
 
 RUNTIME = ROOT / 'runtime'   # --runtime: a copy of runtime/ lets a task build without touching the shared tree
+# cinematic: the XCX Cinematic Toolkit's own code (cinematic/HOOKS.md), compiled with the runtime, which calls into it
+CINEMATIC = ROOT / 'cinematic'
 
 
 def other_os(name):
@@ -313,12 +315,17 @@ def runtime_sources(skip=()):
     names in skip, so a task adds a file without editing this script."""
     pats = ('*.c', '*.cpp', 'platform/*.c', '*.rc', 'ui/*.cpp', 'third_party/imgui/*.cpp',
             'third_party/imgui/backends/*.cpp')
-    return sorted(p for pat in pats for p in RUNTIME.glob(pat) if p.name not in skip and not other_os(p.name))
+    # cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
+    found = [p for pat in pats for p in RUNTIME.glob(pat)]
+    found += [p for pat in ('runtime/*.c', 'ui/*.cpp') for p in CINEMATIC.glob(pat)]   # cinematic: the toolkit's
+    return sorted(p for p in found if p.name not in skip and not other_os(p.name))
 
 
 def runtime_object(out, src):
     """obj/runtime/<path below runtime>.o, so platform/win32.c cannot collide with a top-level win32.c."""
     src = Path(src)
+    if src.is_relative_to(CINEMATIC):   # cinematic: obj/cinematic/<path below cinematic>.o
+        return out / 'obj' / 'cinematic' / src.relative_to(CINEMATIC).with_suffix('.o')
     rel = src.relative_to(RUNTIME) if src.is_relative_to(RUNTIME) else Path(src.name)
     return out / 'obj' / 'runtime' / rel.with_suffix('.o')
 
@@ -371,6 +378,8 @@ def ninja_file(gen, out, mods, pool_depth, skip=(), prebuilt=False, runtime_lib=
         from prepare_lua import prepare
         lua = prepare(out / 'lua')
     inc = f'-I {cmd_path(RUNTIME)} -I {cmd_path(gen)}'
+    if CINEMATIC.is_dir():   # cinematic: its headers by the names the runtime includes them by ("freecam.h", "ui/freecam_ui.h")
+        inc += f' -I {cmd_path(CINEMATIC / "runtime")} -I {cmd_path(CINEMATIC)}'
     vma = f'{cmd_path(DEPS / "include")} -I {cmd_path(DEPS / "include" / "vma")}' if DEPS else cmd_path(vma_include())
     imgui = cmd_path(RUNTIME / 'third_party' / 'imgui')
     rt_inc = f'{inc} -I {cmd_path(out)} -I {vma} -I {imgui}'   # romfs_config.h, vk_mem_alloc.h (+ deps headers), imgui.h

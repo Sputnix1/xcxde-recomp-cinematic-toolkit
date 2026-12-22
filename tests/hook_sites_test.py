@@ -20,6 +20,7 @@ import battle_results  # noqa: E402
 import battle_music  # noqa: E402
 import hook_checks  # noqa: E402
 import render_lists  # noqa: E402
+# cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 import freecam  # noqa: E402
 import mod_state  # noqa: E402
 import native_ui  # noqa: E402
@@ -217,6 +218,7 @@ class HookSites(unittest.TestCase):
         self.check(render_lists)
         self.mismatch(render_lists)
 
+    # cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     def test_freecam(self):
         self.check(freecam)
         self.mismatch(freecam)

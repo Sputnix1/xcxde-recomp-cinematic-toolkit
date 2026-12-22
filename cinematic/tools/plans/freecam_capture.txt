@@ -1,0 +1,14 @@
+# Smooth capture (cinematic/runtime/fc_capture.c): a moving capture, then one whose frames look down and level in turn (blink),
+# where a repeated or skipped frame breaks the alternation of the pictures' brightness. The pictures go to
+# FREECAM_CAPTURE_DIR/plan-capture-1 and -2; keep them out of the game folder:
+#   python tools/run_game.py <build> --plan cinematic/tools/plans/freecam_capture.txt --fast-title --env XCX_FREECAM_CAPTURE_DIR=<folder> --expect "Captured 90 frames" --expect "Captured 40 frames"
+nomenu
+world 15
+freecam on
+wait 60
+shot 1-before
+freecam capture 90 30
+wait 60
+shot 2-after
+freecam capture 40 30 blink
+wait 60

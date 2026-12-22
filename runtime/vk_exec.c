@@ -20,6 +20,7 @@
 #include <string.h>
 
 #include "cfg.h"
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 #include "fc_capture.h"
 #include "fc_depth.h"
 #include "host.h"
@@ -578,6 +579,7 @@ void vk_exec_pass_begin(VkExec *ex) {
     vk_bokeh_pass(ex);  // far bokeh, on the finished picture before DLSS reads it (vk_bokeh.c)
     vk_upscale_pass(ex);   // the temporal upscaler runs as the game's scaling pass begins (vk_upscale.c)
     vk_ao_pass(ex);     // the scene depth for the Ambient occlusion row (vk_ao.c)
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     fc_capture_pass(ex);   // the scene camera for the freecam's path preview (fc_capture.c)
     // Learned targets (VkTexImage.fb_learned) are attached in the feedback layout
     VkImage want[9];
@@ -639,6 +641,7 @@ void vk_exec_pass_end(VkExec *ex) {
     for (int i = 0; i < 8; i++)
         if (ex->color[i].image) vk_texture_gpu_written(ex->color[i].tex), tfr_note(&ex->color[i], stamp);
     if (ex->depth.image) vk_texture_gpu_written(ex->depth.tex), tfr_note(&ex->depth, stamp);
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     fc_depth_copy(ex);   // the depth under the freecam's mouse, after the G-buffer pass (fc_depth.c)
 }
 

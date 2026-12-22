@@ -71,7 +71,9 @@ KEYWORDS = {'if', 'for', 'while', 'switch', 'return', 'sizeof', 'defined'}
 
 def sources():
     for p in sorted([*RUNTIME.glob('*.c'), *RUNTIME.glob('*.cpp'), *(RUNTIME / 'ui').glob('*.cpp'),
-                     *(RUNTIME / 'platform').glob('*.c')]):
+                     # cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
+                     *(RUNTIME / 'platform').glob('*.c'),
+                     *(ROOT / 'cinematic' / 'runtime').glob('*.c'), *(ROOT / 'cinematic' / 'ui').glob('*.cpp')]):   # cinematic: the toolkit's
         if p.name not in SKIP:
             yield p
 

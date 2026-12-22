@@ -14,6 +14,7 @@
 // an extra minute is due (faster), or ahead while no minute is due (slower and Stopped), so the game adds every minute
 // its own way and none is ever taken back (day_length.h).
 //
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 // While the freecam drives the clock (xcx_clock.h xcx_clock_driven: it holds the stamp itself on the game thread, just
 // before the clock update), this file stands aside and starts afresh after; the freecam runs the clock at its game
 // speed times this setting's (rt_day_length_speed).
@@ -25,6 +26,7 @@
 #include "day_length.h"
 #include "host.h"
 #include "platform/platform.h"
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 #include "xcx_clock.h"
 #include <math.h>
 #include <string.h>
@@ -49,6 +51,7 @@ static DlSlow slow;
 // 0 on a game build without the clock's addresses, 2 when the clock didn't read as one this session, else 1.
 int rt_day_length_state(void) { return strcmp(rt_game_name, "2.0.0") ? 0 : broken ? 2 : 1; }
 
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 double rt_day_length_speed(void) {   // as the present last read the setting (read_setting)
     double s;
     __atomic_load(&speed, &s, __ATOMIC_RELAXED);
@@ -105,6 +108,7 @@ static void read_setting(void) {
     cfg_seen = v;
     double s = dl_speed(cfg_value("XCX_DAY_LENGTH"));
     if (s == speed) return;
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     __atomic_store(&speed, &s, __ATOMIC_RELAXED);   // rt_day_length_speed reads it from the game thread
     memset(&fast, 0, sizeof fast);
     memset(&slow, 0, sizeof slow);
@@ -130,6 +134,7 @@ static void run_fast(uint64_t b) {
 // Accepted: a lost hold in a frame where a real second turns lets the game add its minute (one minute early, never
 // back; counted and logged); a stall (no frames for seconds) that starts in the one frame a due minute is let through
 // is counted whole, as at the game's own speed; a hold lasts until 08:00 of the next real day at the earliest (a
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 // stop longer than that is counted, and logged as a followed change). While the freecam drives the clock
 // (xcx_clock_driven, a time window) this file stands aside, but on the first driven frame, or after the game thread
 // stalled more than 0.2 s, one run_slow can still store its own float over the freecam's: the freecam takes the
@@ -226,6 +231,7 @@ void rt_day_length_update(void) {
     if (wu < 0 || !b || !save_loaded(b)) return;
     if (!clock_ready(b, wu)) return;
     if (!clock_runs(b)) return;
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
     if (xcx_clock_driven()) {   // the freecam holds the stamp: nothing of either mode carries over past it
         memset(&fast, 0, sizeof fast);
         memset(&slow, 0, sizeof slow);

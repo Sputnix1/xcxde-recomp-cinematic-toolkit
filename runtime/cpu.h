@@ -57,6 +57,7 @@ int rt_map_objects_frame(Cpu *c);       // render_lists.c: the map objects' fram
 int rt_native_ui_hook(unsigned id, Cpu *c);
 // Once from rt_boot after sim_online_init(): the Online mode is applied and the route is fixed (native_ui_adapter.c).
 void rt_native_ui_route_fixed(void);
+// cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 void rt_freecam_camera(Cpu *c);       // freecam: a view's camera update (main+0xa17c6c), before its matrices
 void rt_freecam_lookat(Cpu *c);       // freecam: the camera controller's set-look-at (main+0xa18618)
 int rt_xcx_hud_draw(Cpu *c, uint64_t fn);   // the UI root's render callbacks (recomp/freecam.py), xcx_hud.c: 1 when fn ran here
