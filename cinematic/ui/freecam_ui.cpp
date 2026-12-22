@@ -18,11 +18,6 @@
 #include <unordered_map>
 #include <vector>
 
-#ifndef _WIN32
-#include <dirent.h>
-#include <sys/stat.h>
-#endif
-
 #include "imgui.h"
 #include "imgui_internal.h"
 
@@ -35,6 +30,7 @@ extern "C" {
 #include "fc_player.h"
 #include "fc_seq.h"
 #include "freecam.h"
+#include "platform/platform.h"
 #include "freecam_fly.h"
 #include "host.h"
 #include "input_map.h"
@@ -143,17 +139,15 @@ static std::string seq_dir() {
     return std::string(p && *p ? p : rt_default_profile) + "/freecam";
 }
 
+static int add_file(const char *name, void *ctx) {   // plat_file_list: name ends in ".json"
+    size_t n = strlen(name);
+    if (n > 5) static_cast<std::vector<std::string> *>(ctx)->emplace_back(name, n - 5);
+    return 1;
+}
+
 static std::vector<std::string> list_files() {
     std::vector<std::string> out;
-#ifndef _WIN32
-    if (DIR *d = opendir(seq_dir().c_str())) {
-        while (dirent *e = readdir(d)) {
-            size_t n = strlen(e->d_name);
-            if (n > 5 && !strcmp(e->d_name + n - 5, ".json")) out.emplace_back(e->d_name, n - 5);
-        }
-        closedir(d);
-    }
-#endif
+    plat_file_list(seq_dir().c_str(), ".json", add_file, &out);   // the platform layer: Linux and Windows
     std::sort(out.begin(), out.end());
     return out;
 }
@@ -166,9 +160,7 @@ static std::string g_pending_file;
 
 static void save_as(const char *name) {
     std::string dir = seq_dir();
-#ifndef _WIN32
-    mkdir(dir.c_str(), 0755);
-#endif
+    plat_file_mkdir_p(dir.c_str());
     std::string path = dir + "/" + name + ".json";
     if (fc_doc_save(path.c_str()) == 0) snprintf(g_status, sizeof g_status, "Saved %s", name);
     else snprintf(g_status, sizeof g_status, "Could not save %s", path.c_str());

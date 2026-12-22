@@ -5,6 +5,7 @@
 
 #include "fc_doc.h"
 #include "fc_json.h"
+#include "platform/platform.h"
 
 #define FILE_MAX (64u << 20)   // a sequence file is a few hundred KiB at most; refuse anything absurd
 
@@ -121,37 +122,27 @@ int fc_doc_dirty(void) { return ready && doc.dirty; }
 
 int fc_doc_save(const char *path) {
     fc_doc();
-    char *text, tmp[600];
+    char *text;
     size_t len;
-    if ((size_t)snprintf(tmp, sizeof tmp, "%s.tmp", path) >= sizeof tmp) return -1;   // too long a path: not truncated
+    if (strlen(path) >= sizeof doc.path) return -1;   // too long a path: not truncated
     fc_json_save(&doc.seq, &text, &len);
-    FILE *f = fopen(tmp, "wb");   // written beside it, then renamed: a failed write never leaves half a file
-    int ok = f && fwrite(text, 1, len, f) == len;
-    if (f && fclose(f) != 0) ok = 0;
+    // The platform layer writes beside it and renames over it, also on Windows where a plain rename cannot replace a
+    // file, and takes UTF-8 paths there: a failed write never leaves half a file, and a read-only file stays as it is.
+    int ok = plat_file_write_atomic(path, text, len);
     free(text);
-    if (!ok || rename(tmp, path) != 0) {
-        remove(tmp);
-        return -1;
-    }
+    if (!ok) return -1;
     snprintf(doc.path, sizeof doc.path, "%s", path);
     doc.dirty = 0;
     return 0;
 }
 
 int fc_doc_load(const char *path, char *err, size_t errcap) {
-    FILE *f = fopen(path, "rb");
-    if (!f) return snprintf(err, errcap, "cannot open the file"), -1;
-    char *text = NULL;
-    size_t len = 0, cap = 0, got;
-    do {
-        if (len + 4096 > cap) text = realloc(text, cap = (cap + 4096) * 2);
-        got = fread(text + len, 1, cap - len, f);
-        len += got;
-    } while (got && len < FILE_MAX);
-    fclose(f);
-    if (len >= FILE_MAX) return free(text), snprintf(err, errcap, "the file is too large"), -1;
+    uint64_t size = 0;
+    char *text = (char *)plat_file_read(path, &size);   // UTF-8 paths on Windows too
+    if (!text) return snprintf(err, errcap, plat_file_exists(path) ? "the file is empty" : "cannot open the file"), -1;
+    if (size >= FILE_MAX) return free(text), snprintf(err, errcap, "the file is too large"), -1;
     FcSeq s;
-    int r = fc_json_load(text ? text : "", len, &s, err, errcap);
+    int r = fc_json_load(text, (size_t)size, &s, err, errcap);
     free(text);
     if (r) return -1;
     fc_doc();

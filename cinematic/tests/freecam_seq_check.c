@@ -14,6 +14,7 @@
 #include "fc_math.h"
 #include "fc_player.h"
 #include "fc_seq.h"
+#include "platform/platform.h"
 
 #define FC_LOOK_HEIGHT 1.6   // the stub player's look height (freecam_stub.c has the same)
 
@@ -516,6 +517,40 @@ static void test_doc_save_load(void) {
     TRUE(!strcmp(fc_doc()->path, path));
     TRUE(fc_doc_load("/nonexistent/x.json", err, sizeof err) != 0 && err[0]);
     TRUE(fc_doc()->seq.shots[0].ch[FC_LOC_X].n == 1);   // a failed load leaves the open sequence alone
+}
+
+// Saving goes through the port's platform layer (runtime/platform), so it behaves the same on Windows, where a plain
+// rename cannot replace a file: a second save over the first, folder names with letters beyond ASCII, a folder that is
+// missing, and a file the player made read-only, which is left as it is.
+static void test_doc_save_twice(void) {
+    puts("test_doc_save_twice");
+    const char *dir = getenv("FC_TEST_DIR");
+    if (!dir) return;
+    char sub[1024], path[1024], err[200], tmp[1100];
+    snprintf(sub, sizeof sub, "%s/s\xc3\xa9quence \xe6\x97\xa5\xe6\x9c\xac", dir);   // "séquence 日本"
+    plat_file_mkdir_p(sub);
+    snprintf(path, sizeof path, "%s/a.json", sub);
+    plat_file_set_readonly(path, 0);
+    plat_file_delete(path);
+    fc_doc_new(30, 0, 600);
+    fc_shot_key(&fc_doc()->seq.shots[0], 5, &(FcPose){{1, 2, 3}, 0, 0, 0, 40}, FC_G_LOC);
+    TRUE(fc_doc_save(path) == 0);
+    fc_shot_key(&fc_doc()->seq.shots[0], 9, &(FcPose){{4, 5, 6}, 0, 0, 0, 40}, FC_G_LOC);
+    TRUE(fc_doc_save(path) == 0);   // over the first
+    fc_doc_new(30, 0, 600);
+    TRUE(fc_doc_load(path, err, sizeof err) == 0);
+    TRUE(fc_doc()->seq.shots[0].ch[FC_LOC_X].n == 2);   // the second save's content
+    snprintf(path, sizeof path, "%s/missing/b.json", sub);
+    TRUE(fc_doc_save(path) != 0);
+    snprintf(tmp, sizeof tmp, "%s/missing", sub);
+    TRUE(!plat_dir_exists(tmp));   // nothing made there
+    snprintf(path, sizeof path, "%s/a.json", sub);
+    TRUE(plat_file_set_readonly(path, 1));
+    int64_t before = plat_file_size(path);
+    fc_doc_new(30, 0, 600);
+    TRUE(fc_doc_save(path) != 0);   // read-only: refused
+    TRUE(plat_file_size(path) == before);
+    plat_file_set_readonly(path, 0);
 }
 
 extern FcPose stub_pose;   // cinematic/tests/freecam_stub.c: what the player sent to the freecam
@@ -1861,6 +1896,7 @@ int main(void) {
     test_doc_undo_cap();
     test_doc_undo_keeps_actor_live();
     test_doc_save_load();
+    test_doc_save_twice();
     test_player_play_loop();
     test_player_capture_tick();
     test_player_jump_key();

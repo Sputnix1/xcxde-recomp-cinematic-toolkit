@@ -55,6 +55,11 @@ static int cam_pos(double p[3], uint64_t *addr) {
 }
 
 static void scan(const double p[3]) {
+#ifndef __linux__
+    (void)p;   // the scan walks /proc/self/maps; the probe's other readings work everywhere
+    rt_log("freecam probe: the memory scan is Linux only");
+    return;
+#else
     FILE *m = fopen("/proc/self/maps", "r");
     if (!m) { rt_log("fc_probe: no /proc/self/maps"); return; }
     char line[512];
@@ -76,6 +81,7 @@ static void scan(const double p[3]) {
     }
     fclose(m);
     rt_log("fc_probe: scan done, %d hits in %d regions, %.0f MiB, %.0f ms", hits, regions, bytes / 1048576.0, (plat_now_ns() - t0) / 1e6);
+#endif
 }
 
 static void probe_thread(void *arg) {
