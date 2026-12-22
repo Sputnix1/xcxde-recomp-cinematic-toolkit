@@ -19,6 +19,7 @@
 #include "dev_state.h"
 #include "state_log.h"
 #include "dev_warp.h"
+#include "freecam_probe.h"
 #include "fs.h"
 #include "romfs_mods.h"
 #include "collect_sheets.h"
@@ -549,6 +550,7 @@ void rt_boot(void) {
     dev_state_start();
     state_log_start();
     dev_warp_start();
+    fc_probe_init();
     cb_addr[0] = hostfn_register("<rtld loader_ready>", cb_loader_ready);
     cb_addr[1] = hostfn_register("<rtld module_inits>", cb_module_inits);
     cb_addr[2] = hostfn_register("<rtld module_finis>", cb_module_finis);

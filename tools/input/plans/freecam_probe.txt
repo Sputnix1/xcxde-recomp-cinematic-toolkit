@@ -1,0 +1,46 @@
+# The depth under the mouse (runtime/fc_depth.c, runtime/freecam.c plan_probe): with the freecam orbiting the player,
+# "freecam probe <u> <v>" logs the world point the game picture shows at that place (0..1 from its top left, the
+# docked view's rectangle, not the window). Run it with a window size different from the render size (a settings file
+# with window_size 1600x900, output_res 1920x1080, render_scale 67). Expected: the centre on the player's body, a few
+# tenths of a metre nearer than "freecam where"'s distance to the head; the places below the centre on the ground,
+# their distance within 2% of the detail line's plane at the player's feet on flat ground; the top of the level view
+# "sky"; in the level view the probe left of the centre (0.44 0.55) on the party member there, within a metre across
+# of one "freecam actors" lists (its feet), the one mirrored right of it (0.56 0.55) on the ground beyond; no "none".
+#   python tools/run_game.py <build> --plan tools/input/plans/freecam_probe.txt --fast-title --ini <settings> \
+#       --expect "freecam: probe: sky" --reject "not understood" --reject "probe: none"
+nomenu
+world 15
+freecam on
+wait 30
+freecam mode orbit player
+freecam orbit 0 8 6
+wait 30
+freecam where
+shot 1-down
+freecam probe 0.5 0.5
+freecam probe 0.5 0.7
+freecam probe 0.5 0.85
+freecam probe 0.25 0.85
+freecam probe 0.75 0.95
+freecam probe 0.5 0.3
+freecam orbit 0 3 12
+wait 30
+freecam where
+shot 2-steep
+freecam probe 0.5 0.5
+freecam probe 0.5 0.75
+freecam probe 0.2 0.2
+freecam orbit 0 8 0.3
+wait 30
+freecam where
+shot 3-level
+freecam probe 0.5 0.5
+freecam probe 0.5 0.02
+freecam probe 0.1 0.02
+freecam probe 0.5 0.9
+freecam actors
+freecam probe 0.44 0.55
+freecam probe 0.56 0.55
+freecam mode free
+freecam off
+wait 10

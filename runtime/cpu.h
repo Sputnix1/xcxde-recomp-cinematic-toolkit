@@ -57,6 +57,10 @@ int rt_map_objects_frame(Cpu *c);       // render_lists.c: the map objects' fram
 int rt_native_ui_hook(unsigned id, Cpu *c);
 // Once from rt_boot after sim_online_init(): the Online mode is applied and the route is fixed (native_ui_adapter.c).
 void rt_native_ui_route_fixed(void);
+void rt_freecam_camera(Cpu *c);       // freecam: a view's camera update (main+0xa17c6c), before its matrices
+void rt_freecam_lookat(Cpu *c);       // freecam: the camera controller's set-look-at (main+0xa18618)
+int rt_xcx_hud_draw(Cpu *c, uint64_t fn);   // the UI root's render callbacks (recomp/freecam.py), xcx_hud.c: 1 when fn ran here
+void rt_freecam_frame(Cpu *c);        // freecam: the game's frame update (main+0x1e287c): freeze, speed, cutscenes
 void rt_dispatch(Cpu *c);                 // call function at c->pc
 void rt_spin_gate(Cpu *c, uint64_t head);  // a pass of a spin wait loop (kernel.c, recomp/patches.py `spin`)
 void rt_svc(Cpu *c, uint32_t imm, uint64_t pc);

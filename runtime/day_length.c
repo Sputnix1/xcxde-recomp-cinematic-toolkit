@@ -14,6 +14,10 @@
 // an extra minute is due (faster), or ahead while no minute is due (slower and Stopped), so the game adds every minute
 // its own way and none is ever taken back (day_length.h).
 //
+// While the freecam drives the clock (xcx_clock.h xcx_clock_driven: it holds the stamp itself on the game thread, just
+// before the clock update), this file stands aside and starts afresh after; the freecam runs the clock at its game
+// speed times this setting's (rt_day_length_speed).
+//
 // Only for 2.0.0, the build the addresses are from. Before it first writes, it also checks that the clock reads as one
 // (the float follows the packed time), and leaves it alone for the session if three checks in a row say no; the row
 // then says so (rt_day_length_state).
@@ -21,6 +25,7 @@
 #include "day_length.h"
 #include "host.h"
 #include "platform/platform.h"
+#include "xcx_clock.h"
 #include <math.h>
 #include <string.h>
 
@@ -43,6 +48,12 @@ static DlSlow slow;
 
 // 0 on a game build without the clock's addresses, 2 when the clock didn't read as one this session, else 1.
 int rt_day_length_state(void) { return strcmp(rt_game_name, "2.0.0") ? 0 : broken ? 2 : 1; }
+
+double rt_day_length_speed(void) {   // as the present last read the setting (read_setting)
+    double s;
+    __atomic_load(&speed, &s, __ATOMIC_RELAXED);
+    return s;
+}
 
 static uint64_t main_base(void) {
     const RtLoaded *m = ldr_module(0);
@@ -94,7 +105,7 @@ static void read_setting(void) {
     cfg_seen = v;
     double s = dl_speed(cfg_value("XCX_DAY_LENGTH"));
     if (s == speed) return;
-    speed = s;
+    __atomic_store(&speed, &s, __ATOMIC_RELAXED);   // rt_day_length_speed reads it from the game thread
     memset(&fast, 0, sizeof fast);
     memset(&slow, 0, sizeof slow);
     if (s == 0) rt_log("day length: stopped");
@@ -119,7 +130,10 @@ static void run_fast(uint64_t b) {
 // Accepted: a lost hold in a frame where a real second turns lets the game add its minute (one minute early, never
 // back; counted and logged); a stall (no frames for seconds) that starts in the one frame a due minute is let through
 // is counted whole, as at the game's own speed; a hold lasts until 08:00 of the next real day at the earliest (a
-// stop longer than that is counted, and logged as a followed change).
+// stop longer than that is counted, and logged as a followed change). While the freecam drives the clock
+// (xcx_clock_driven, a time window) this file stands aside, but on the first driven frame, or after the game thread
+// stalled more than 0.2 s, one run_slow can still store its own float over the freecam's: the freecam takes the
+// difference as the game's advance, which it clamps (fc_math.h fc_clock_drive), so the light jumps a frame at most.
 static void run_slow(uint64_t b) {
     uint64_t *sp = (uint64_t *)(uintptr_t)(b + CLOCK + C_STAMP);
     uint32_t *tp = (uint32_t *)(uintptr_t)(b + CLOCK + C_TIME);
@@ -212,6 +226,11 @@ void rt_day_length_update(void) {
     if (wu < 0 || !b || !save_loaded(b)) return;
     if (!clock_ready(b, wu)) return;
     if (!clock_runs(b)) return;
+    if (xcx_clock_driven()) {   // the freecam holds the stamp: nothing of either mode carries over past it
+        memset(&fast, 0, sizeof fast);
+        memset(&slow, 0, sizeof slow);
+        return;
+    }
     if (speed > 1.0) run_fast(b);
     else run_slow(b);
 }

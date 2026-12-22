@@ -26,6 +26,7 @@
 #include "nvn_hmap.h"
 #include "platform/platform.h"
 #include "test_hooks.h"
+#include "xcx_hud.h"
 
 #define CMD_MAGIC MAGIC('C', 'M', 'D', 'B')
 #define COPY_MAGIC 0x59504f43444d43ull     // "CMDCOPY": prefix of a live recording copy
@@ -1249,12 +1250,14 @@ NVN_API(nvnCommandBufferSetPolygonOffsetClamp) {
 // void nvnCommandBufferDrawArrays(NVNcommandBuffer *cmd, NVNdrawPrimitive prim, int first, int count)
 // XCX_DRAW_CALLERS (draw_caller above): each draw call below is tallied by its call site.
 NVN_API(nvnCommandBufferDrawArrays) {
+    if (xcx_hud_skips(c)) return;
     if (TEST_HOOKS_ON() && g_test_draw_callers) draw_caller(c, (int)arg_x(c, 3), 1);
     *REC(cmd_of(c), OP_DRAW, p_draw) = (p_draw){(int)arg_x(c, 1), (int)arg_x(c, 2), (int)arg_x(c, 3), 0, 1};
 }
 // void nvnCommandBufferDrawArraysInstanced(NVNcommandBuffer *cmd, NVNdrawPrimitive prim, int first, int count,
 // int base_instance, int instances): zero instances draw nothing
 NVN_API(nvnCommandBufferDrawArraysInstanced) {
+    if (xcx_hud_skips(c)) return;
     int inst = (int)arg_x(c, 5);
     if (inst <= 0) return;
     if (TEST_HOOKS_ON() && g_test_draw_callers) draw_caller(c, (int)arg_x(c, 3), inst);
@@ -1263,6 +1266,7 @@ NVN_API(nvnCommandBufferDrawArraysInstanced) {
 // void nvnCommandBufferDrawElements(NVNcommandBuffer *cmd, NVNdrawPrimitive prim, NVNindexType type, int count,
 // NVNbufferAddress indices)
 NVN_API(nvnCommandBufferDrawElements) {
+    if (xcx_hud_skips(c)) return;
     cmd_t *o = cmd_of(c);
     if (TEST_HOOKS_ON() && g_test_draw_callers) draw_caller(c, (int)arg_x(c, 3), 1);
     *REC(o, OP_DRAW_IDX, p_draw_idx) = (p_draw_idx){(int)arg_x(c, 1), (int)arg_x(c, 2), (int)arg_x(c, 3), 0, 0, 1, arg_x(c, 4)};
@@ -1270,6 +1274,7 @@ NVN_API(nvnCommandBufferDrawElements) {
 }
 // void nvnCommandBufferDrawElementsBaseVertex(..., NVNbufferAddress indices, int base_vertex)
 NVN_API(nvnCommandBufferDrawElementsBaseVertex) {
+    if (xcx_hud_skips(c)) return;
     cmd_t *o = cmd_of(c);
     if (TEST_HOOKS_ON() && g_test_draw_callers) draw_caller(c, (int)arg_x(c, 3), 1);
     *REC(o, OP_DRAW_IDX, p_draw_idx) =
@@ -1279,6 +1284,7 @@ NVN_API(nvnCommandBufferDrawElementsBaseVertex) {
 // void nvnCommandBufferDrawElementsInstanced(..., NVNbufferAddress indices, int base_vertex, int base_instance,
 // int instances): assumed to use the 6-parameter draw macro of the base-vertex form (unverified)
 NVN_API(nvnCommandBufferDrawElementsInstanced) {
+    if (xcx_hud_skips(c)) return;
     cmd_t *o = cmd_of(c);
     if (TEST_HOOKS_ON() && g_test_draw_callers)
         draw_caller(c, (int)arg_x(c, 3), (int)arg_x(c, 7) > 0 ? (int)arg_x(c, 7) : 1);   // replayed as one
@@ -1290,6 +1296,7 @@ NVN_API(nvnCommandBufferDrawElementsInstanced) {
 // NVNbufferAddress indices, NVNbufferAddress indirect): the arguments at indirect are often GPU-written, so the replay
 // draws with vkCmdDrawIndexedIndirect from the pool buffer (nxnative hle_nvn.c, SavageWindRecomp cmdbuf.c)
 NVN_API(nvnCommandBufferDrawElementsIndirect) {
+    if (xcx_hud_skips(c)) return;
     if (TEST_HOOKS_ON() && g_test_draw_callers) draw_caller(c, 0, -1);
     *REC(cmd_of(c), OP_DRAW_IDX_IND, p_draw_idx_ind) = (p_draw_idx_ind){(int)arg_x(c, 1), (int)arg_x(c, 2), arg_x(c, 3), arg_x(c, 4)};
 }

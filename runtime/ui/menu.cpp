@@ -25,6 +25,7 @@
 #include "backends/imgui_impl_vulkan.h"
 #include "ui/binds_page.h"
 extern "C" {
+#include "freecam.h"
 #include "input_glyphs.h"
 }
 #include "ui/option_rows.h"
@@ -50,6 +51,7 @@ extern "C" {
 #include "target_lines.h"
 #include "test_hooks.h"
 #include "bug_report.h"
+#include "ui/freecam_ui.h"
 #include "ui/menu.h"
 #include "ui_text.h"
 #include "shader_prepare.h"
@@ -135,15 +137,16 @@ extern "C" void menu_quit_prompt(void) {
     rt_log("menu: quit prompt");
 }
 
-// ---- events from the window adapter, queued while the menu is open; the present path hands them to ImGui
-enum { EV_KEY, EV_POS, EV_BUTTON, EV_WHEEL, EV_FOCUS, EV_CHAR, EV_MAX = 256 };
+// ---- events from the window adapter, queued while the menu or the freecam's panels are open; the present path
+// hands them to ImGui
+enum { EV_KEY, EV_POS, EV_BUTTON, EV_WHEEL, EV_FOCUS, EV_CHAR, EV_RELEASE, EV_MAX = 256 };
 struct Ev { int type, a, b; float x, y; };
 static PlatMutex ev_lock = PLAT_MUTEX_INIT;
 static Ev ev_q[EV_MAX];
 static int ev_n;
 
 static void push(Ev e) {
-    if (!menu_is_open() && !menu_text_active()) return;
+    if (!menu_is_open() && !menu_text_active() && !freecam_ui_visible()) return;   // also the freecam's panels
     plat_mutex_lock(&ev_lock);
     if (e.type == EV_POS && ev_n && ev_q[ev_n - 1].type == EV_POS) ev_q[ev_n - 1] = e;   // only the newest position
     else if (ev_n < EV_MAX) ev_q[ev_n++] = e;
@@ -155,6 +158,7 @@ extern "C" void menu_event_mouse_pos(float x, float y) { push({EV_POS, 0, 0, x, 
 extern "C" void menu_event_mouse_button(int button, int down) { push({EV_BUTTON, button, down, 0, 0}); }
 extern "C" void menu_event_wheel(float dx, float dy) { push({EV_WHEEL, 0, 0, dx, dy}); }
 extern "C" void menu_event_focus(int focused) { push({EV_FOCUS, focused, 0, 0, 0}); }
+extern "C" void menu_event_release_keys(void) { push({EV_RELEASE, 0, 0, 0, 0}); }
 extern "C" void menu_event_text(const char *utf8) {
     uint16_t u[64];
     size_t n = swkbd_utf8_to_utf16(utf8, u, sizeof u / sizeof *u);
@@ -171,12 +175,19 @@ static void drain_events(ImGuiIO &io) {
     for (int i = 0; i < n; i++) {
         const Ev &e = q[i];
         switch (e.type) {
-        case EV_KEY: io.AddKeyEvent((ImGuiKey)e.a, e.b != 0); break;
+        case EV_KEY:
+            io.AddKeyEvent((ImGuiKey)e.a, e.b != 0);
+            // ImGui reads Ctrl and Shift from their modifier keys (Ctrl+A selects a field's text, Ctrl+click types
+            // into a drag field, Shift+click adds to a selection)
+            if (e.a == ImGuiKey_LeftCtrl) io.AddKeyEvent(ImGuiMod_Ctrl, e.b != 0);
+            if (e.a == ImGuiKey_LeftShift) io.AddKeyEvent(ImGuiMod_Shift, e.b != 0);
+            break;
         case EV_POS: io.AddMousePosEvent(e.x, e.y); break;
         case EV_BUTTON: io.AddMouseButtonEvent(e.a, e.b != 0); break;
         case EV_WHEEL: io.AddMouseWheelEvent(e.x, e.y); break;
         case EV_FOCUS: io.AddFocusEvent(e.a != 0); break;
         case EV_CHAR: io.AddInputCharacterUTF16((ImWchar16)e.a); break;
+        case EV_RELEASE: io.ClearInputKeys(); break;
         }
     }
 }
@@ -2709,6 +2720,7 @@ static void seen_frame(ImGuiContext *ctx) {
 }
 
 void ImGuiTestEngineHook_ItemAdd(ImGuiContext *ctx, ImGuiID id, const ImRect &bb, const ImGuiLastItemData *) {
+    freecam_ui_item_add(ctx, id, bb);   // the freecam panels' layout check (freecam_ui.cpp)
     seen_frame(ctx);
     int &n = g_nseen[g_seen_cur];
     if (!id || !g_seen || n >= SEEN_MAX) return;
@@ -2716,6 +2728,7 @@ void ImGuiTestEngineHook_ItemAdd(ImGuiContext *ctx, ImGuiID id, const ImRect &bb
     s.id = id, s.bb = bb, s.label[0] = 0;
 }
 void ImGuiTestEngineHook_ItemInfo(ImGuiContext *ctx, ImGuiID id, const char *label, ImGuiItemStatusFlags) {
+    freecam_ui_item_info(ctx, id, label);
     seen_frame(ctx);
     if (!label) return;
     for (int i = g_nseen[g_seen_cur] - 1, k = 0; i >= 0 && k < 8; i--, k++) {   // its ItemAdd came just before
@@ -3751,10 +3764,16 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
         report_start(g_test.report_save, false);
     }
     if (g_perf_save.exchange(0)) cfg_save();
+    freecam_tick(0);   // freecam.c: flight, hotkeys and the sequencer, on this thread with its panel (freecam_ui.cpp)
+    freecam_ui_frame(frame);
     perf_tick(plat_now_ns(), t);
     bool open = g_open.load(std::memory_order_relaxed);
     if (TEST_HOOKS_ON()) plan_frame(frame);
     bool text = g_text.load(std::memory_order_acquire);
+    // the freecam's panels shown this call and not the last (F4, the end of playback, the menu closed)
+    static bool fc_shown;
+    bool fc_now = !open && !text && freecam_ui_visible(), fc_fresh = fc_now && !fc_shown;
+    fc_shown = fc_now;
     int prep_pct = -1;
     if (!prep_active(&prep_pct)) prep_pct = -1;
     registered_route(open,text);
@@ -3769,7 +3788,8 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
             set_open(1);
             open = true;
         } else if (!g_perf_mode && prep_pct < 0 &&
-                   !(TEST_HOOKS_ON() && (plan_in_step() || rt_perf_step_status(NULL, 0))) && !target_lines_live()) {
+                   !(TEST_HOOKS_ON() && (plan_in_step() || rt_perf_step_status(NULL, 0))) && !target_lines_live() &&
+                   !freecam_ui_visible()) {   // cinematic: the freecam's panels draw on the overlay
             // nothing to show (no overlay, no preparation progress, no test plan or perf stepper box, no target arcs):
             // the overlay alone costs nothing
             if (TEST_HOOKS_ON()) plan_after_frame(false, shot);   // a plan's pictures and quit, also before any step
@@ -3817,7 +3837,14 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
     io.DeltaTime = (float)(dt < 1e-4 ? 1e-4 : dt > 0.1 ? 0.1 : dt);
     g_last_ns = t0;
     int pad = 0;
-    if (!open && !text) {   // the overlay alone: no input reaches ImGui
+    if (!open && !text) {   // the overlay alone: no input reaches ImGui, except for the freecam's panels
+        if (freecam_ui_visible()) {
+            // Shown again (F4, the end of playback, the menu closed): what ImGui last knew of the keys and buttons is
+            // stale, as their events were dropped while the panels were hidden. A key ImGui still thought held would
+            // repeat: a held Enter ends every edit as it starts.
+            if (fc_fresh) io.ClearInputKeys(), io.ClearInputMouse();
+            drain_events(io);
+        }
     } else if (text) {
         drain_events(io);
         pad = text_pad(reset);
@@ -3861,6 +3888,9 @@ extern "C" int menu_overlay_frame(uint64_t frame, const MenuTarget *t, const cha
         layout_quit(t->width, t->height);
     } else if (open) {
         layout_menu(t->width, t->height, scale);
+    } else {
+        freecam_ui_layout(frame, (int)t->width, (int)t->height, t->image_w, t->image_h, scale);
+        if (!*shot) *shot = freecam_ui_test_shot();
     }
     target_lines_draw(t);   // into the background list: under the perf box and the menu
     perf_draw(t, scale);

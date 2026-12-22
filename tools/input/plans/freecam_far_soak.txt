@@ -1,0 +1,998 @@
+# The freecam flown between points 150 to 600 m from the player for about nine minutes (docs/freecam-re.md, "Open: the
+# map culling crash"): python tools/run_game.py <build> --plan tools/input/plans/freecam_far_soak.txt --fast-title --seconds 560
+nomenu
+world 15
+freecam on
+wait 60
+freecam ghosts
+freecam panels
+wait 30
+freecam view -29 20 21
+wait 20
+freecam view -68 20 32
+freecam view -107 20 43
+wait 20
+freecam view -146 20 55
+freecam view -184 20 66
+wait 20
+freecam view -223 20 77
+freecam view -262 20 88
+wait 20
+freecam view -301 20 99
+freecam view -340 20 110
+wait 20
+freecam view -379 20 121
+freecam view -418 20 132
+wait 20
+freecam view -457 20 144
+freecam view -496 20 155
+wait 20
+freecam view -534 20 166
+freecam view -573 20 177
+wait 20
+wait 400
+freecam view -573 5 177
+wait 20
+freecam view -573 5 177
+freecam view -573 5 177
+wait 20
+freecam view -573 5 177
+freecam view -573 5 178
+wait 20
+freecam view -573 5 178
+freecam view -573 5 178
+wait 20
+freecam view -573 5 178
+freecam view -573 5 178
+wait 20
+freecam view -573 5 178
+freecam view -573 5 178
+wait 20
+freecam view -573 5 178
+freecam view -573 5 179
+wait 20
+freecam view -573 5 179
+freecam view -573 5 179
+wait 20
+wait 400
+freecam view -519 20 204
+wait 20
+freecam view -464 20 228
+freecam view -410 20 253
+wait 20
+freecam view -356 20 278
+freecam view -302 20 303
+wait 20
+freecam view -248 20 327
+freecam view -194 20 352
+wait 20
+freecam view -140 20 377
+freecam view -85 20 402
+wait 20
+freecam view -31 20 426
+freecam view 23 20 451
+wait 20
+freecam view 77 20 476
+freecam view 131 20 501
+wait 20
+freecam view 185 20 525
+freecam view 239 20 550
+wait 20
+wait 400
+freecam view 210 5 499
+wait 20
+freecam view 180 5 448
+freecam view 150 5 396
+wait 20
+freecam view 121 5 345
+freecam view 91 5 294
+wait 20
+freecam view 61 5 243
+freecam view 32 5 191
+wait 20
+freecam view 2 5 140
+freecam view -28 5 89
+wait 20
+freecam view -57 5 38
+freecam view -87 5 -14
+wait 20
+freecam view -117 5 -65
+freecam view -146 5 -116
+wait 20
+freecam view -176 5 -167
+freecam view -206 5 -219
+wait 20
+wait 400
+freecam view -211 5 -197
+wait 20
+freecam view -216 5 -176
+freecam view -221 5 -155
+wait 20
+freecam view -226 5 -134
+freecam view -231 5 -113
+wait 20
+freecam view -237 5 -92
+freecam view -242 5 -70
+wait 20
+freecam view -247 5 -49
+freecam view -252 5 -28
+wait 20
+freecam view -257 5 -7
+freecam view -263 5 14
+wait 20
+freecam view -268 5 35
+freecam view -273 5 57
+wait 20
+freecam view -278 5 78
+freecam view -283 5 99
+wait 20
+wait 400
+freecam view -274 50 90
+wait 20
+freecam view -265 50 81
+freecam view -256 50 72
+wait 20
+freecam view -247 50 63
+freecam view -237 50 54
+wait 20
+freecam view -228 50 45
+freecam view -219 50 36
+wait 20
+freecam view -210 50 27
+freecam view -201 50 18
+wait 20
+freecam view -191 50 9
+freecam view -182 50 -0
+wait 20
+freecam view -173 50 -9
+freecam view -164 50 -18
+wait 20
+freecam view -155 50 -27
+freecam view -146 50 -36
+wait 20
+wait 400
+freecam view -106 50 -37
+wait 20
+freecam view -67 50 -38
+freecam view -27 50 -39
+wait 20
+freecam view 12 50 -40
+freecam view 52 50 -41
+wait 20
+freecam view 92 50 -42
+freecam view 131 50 -43
+wait 20
+freecam view 171 50 -44
+freecam view 210 50 -45
+wait 20
+freecam view 250 50 -46
+freecam view 289 50 -47
+wait 20
+freecam view 329 50 -47
+freecam view 368 50 -48
+wait 20
+freecam view 408 50 -49
+freecam view 447 50 -50
+wait 20
+wait 400
+freecam view 416 50 -67
+wait 20
+freecam view 385 50 -84
+freecam view 354 50 -100
+wait 20
+freecam view 322 50 -117
+freecam view 291 50 -133
+wait 20
+freecam view 260 50 -150
+freecam view 229 50 -166
+wait 20
+freecam view 198 50 -183
+freecam view 166 50 -200
+wait 20
+freecam view 135 50 -216
+freecam view 104 50 -233
+wait 20
+freecam view 73 50 -249
+freecam view 41 50 -266
+wait 20
+freecam view 10 50 -283
+freecam view -21 50 -299
+wait 20
+wait 400
+freecam where
+freecam view 20 5 -276
+wait 20
+freecam view 62 5 -252
+freecam view 103 5 -228
+wait 20
+freecam view 144 5 -204
+freecam view 185 5 -181
+wait 20
+freecam view 226 5 -157
+freecam view 268 5 -133
+wait 20
+freecam view 309 5 -110
+freecam view 350 5 -86
+wait 20
+freecam view 391 5 -62
+freecam view 432 5 -38
+wait 20
+freecam view 474 5 -15
+freecam view 515 5 9
+wait 20
+freecam view 556 5 33
+freecam view 597 5 56
+wait 20
+wait 400
+freecam view 576 5 60
+wait 20
+freecam view 555 5 64
+freecam view 534 5 67
+wait 20
+freecam view 513 5 71
+freecam view 491 5 74
+wait 20
+freecam view 470 5 78
+freecam view 449 5 81
+wait 20
+freecam view 428 5 85
+freecam view 406 5 88
+wait 20
+freecam view 385 5 92
+freecam view 364 5 95
+wait 20
+freecam view 343 5 99
+freecam view 322 5 103
+wait 20
+freecam view 300 5 106
+freecam view 279 5 110
+wait 20
+wait 400
+freecam view 236 20 85
+wait 20
+freecam view 193 20 60
+freecam view 150 20 35
+wait 20
+freecam view 108 20 10
+freecam view 65 20 -15
+wait 20
+freecam view 22 20 -40
+freecam view -21 20 -65
+wait 20
+freecam view -64 20 -89
+freecam view -107 20 -114
+wait 20
+freecam view -150 20 -139
+freecam view -193 20 -164
+wait 20
+freecam view -236 20 -189
+freecam view -279 20 -214
+wait 20
+freecam view -322 20 -239
+freecam view -365 20 -264
+wait 20
+wait 400
+freecam view -359 50 -239
+wait 20
+freecam view -353 50 -214
+freecam view -348 50 -189
+wait 20
+freecam view -342 50 -164
+freecam view -336 50 -139
+wait 20
+freecam view -331 50 -114
+freecam view -325 50 -89
+wait 20
+freecam view -319 50 -65
+freecam view -313 50 -40
+wait 20
+freecam view -308 50 -15
+freecam view -302 50 10
+wait 20
+freecam view -296 50 35
+freecam view -291 50 60
+wait 20
+freecam view -285 50 85
+freecam view -279 50 110
+wait 20
+wait 400
+freecam view -258 20 123
+wait 20
+freecam view -238 20 137
+freecam view -217 20 151
+wait 20
+freecam view -196 20 165
+freecam view -175 20 179
+wait 20
+freecam view -154 20 193
+freecam view -134 20 207
+wait 20
+freecam view -113 20 221
+freecam view -92 20 235
+wait 20
+freecam view -71 20 249
+freecam view -50 20 263
+wait 20
+freecam view -30 20 277
+freecam view -9 20 290
+wait 20
+freecam view 12 20 304
+freecam view 33 20 318
+wait 20
+wait 400
+freecam view 41 20 297
+wait 20
+freecam view 48 20 276
+freecam view 56 20 256
+wait 20
+freecam view 64 20 235
+freecam view 72 20 214
+wait 20
+freecam view 80 20 193
+freecam view 87 20 172
+wait 20
+freecam view 95 20 151
+freecam view 103 20 130
+wait 20
+freecam view 111 20 109
+freecam view 119 20 88
+wait 20
+freecam view 127 20 67
+freecam view 134 20 46
+wait 20
+freecam view 142 20 25
+freecam view 150 20 4
+wait 20
+wait 400
+freecam view 123 50 -21
+wait 20
+freecam view 96 50 -46
+freecam view 69 50 -71
+wait 20
+freecam view 42 50 -96
+freecam view 15 50 -121
+wait 20
+freecam view -11 50 -146
+freecam view -38 50 -171
+wait 20
+freecam view -65 50 -196
+freecam view -92 50 -221
+wait 20
+freecam view -119 50 -246
+freecam view -146 50 -272
+wait 20
+freecam view -173 50 -297
+freecam view -200 50 -322
+wait 20
+freecam view -227 50 -347
+freecam view -253 50 -372
+wait 20
+wait 400
+freecam view -227 50 -347
+wait 20
+freecam view -200 50 -323
+freecam view -173 50 -298
+wait 20
+freecam view -146 50 -274
+freecam view -119 50 -249
+wait 20
+freecam view -92 50 -225
+freecam view -65 50 -200
+wait 20
+freecam view -38 50 -176
+freecam view -11 50 -151
+wait 20
+freecam view 15 50 -127
+freecam view 42 50 -102
+wait 20
+freecam view 69 50 -78
+freecam view 96 50 -53
+wait 20
+freecam view 123 50 -29
+freecam view 150 50 -4
+wait 20
+wait 400
+freecam where
+freecam view 139 50 16
+wait 20
+freecam view 129 50 36
+freecam view 118 50 57
+wait 20
+freecam view 108 50 77
+freecam view 97 50 97
+wait 20
+freecam view 87 50 118
+freecam view 76 50 138
+wait 20
+freecam view 66 50 158
+freecam view 55 50 178
+wait 20
+freecam view 45 50 199
+freecam view 34 50 219
+wait 20
+freecam view 24 50 239
+freecam view 13 50 259
+wait 20
+freecam view 3 50 280
+freecam view -8 50 300
+wait 20
+wait 400
+freecam view -9 50 290
+wait 20
+freecam view -11 50 279
+freecam view -13 50 269
+wait 20
+freecam view -15 50 259
+freecam view -17 50 248
+wait 20
+freecam view -19 50 238
+freecam view -21 50 228
+wait 20
+freecam view -23 50 218
+freecam view -25 50 207
+wait 20
+freecam view -27 50 197
+freecam view -29 50 187
+wait 20
+freecam view -31 50 176
+freecam view -33 50 166
+wait 20
+freecam view -34 50 156
+freecam view -36 50 146
+wait 20
+wait 400
+freecam view -31 5 106
+wait 20
+freecam view -25 5 66
+freecam view -20 5 27
+wait 20
+freecam view -14 5 -13
+freecam view -9 5 -52
+wait 20
+freecam view -3 5 -92
+freecam view 2 5 -131
+wait 20
+freecam view 7 5 -171
+freecam view 13 5 -210
+wait 20
+freecam view 18 5 -250
+freecam view 24 5 -289
+wait 20
+freecam view 29 5 -329
+freecam view 35 5 -369
+wait 20
+freecam view 40 5 -408
+freecam view 46 5 -448
+wait 20
+wait 400
+freecam view 60 5 -442
+wait 20
+freecam view 74 5 -437
+freecam view 88 5 -432
+wait 20
+freecam view 102 5 -427
+freecam view 116 5 -422
+wait 20
+freecam view 130 5 -416
+freecam view 144 5 -411
+wait 20
+freecam view 158 5 -406
+freecam view 172 5 -401
+wait 20
+freecam view 186 5 -396
+freecam view 200 5 -390
+wait 20
+freecam view 214 5 -385
+freecam view 228 5 -380
+wait 20
+freecam view 243 5 -375
+freecam view 257 5 -370
+wait 20
+wait 400
+freecam view 249 5 -348
+wait 20
+freecam view 242 5 -326
+freecam view 234 5 -304
+wait 20
+freecam view 227 5 -282
+freecam view 219 5 -259
+wait 20
+freecam view 212 5 -237
+freecam view 204 5 -215
+wait 20
+freecam view 197 5 -193
+freecam view 190 5 -171
+wait 20
+freecam view 182 5 -149
+freecam view 175 5 -127
+wait 20
+freecam view 167 5 -105
+freecam view 160 5 -83
+wait 20
+freecam view 152 5 -61
+freecam view 145 5 -39
+wait 20
+wait 400
+freecam view 138 20 -27
+wait 20
+freecam view 131 20 -15
+freecam view 123 20 -2
+wait 20
+freecam view 116 20 10
+freecam view 109 20 22
+wait 20
+freecam view 102 20 35
+freecam view 95 20 47
+wait 20
+freecam view 88 20 59
+freecam view 80 20 71
+wait 20
+freecam view 73 20 84
+freecam view 66 20 96
+wait 20
+freecam view 59 20 108
+freecam view 52 20 121
+wait 20
+freecam view 45 20 133
+freecam view 38 20 145
+wait 20
+wait 400
+freecam view 14 20 157
+wait 20
+freecam view -10 20 168
+freecam view -34 20 180
+wait 20
+freecam view -58 20 191
+freecam view -81 20 203
+wait 20
+freecam view -105 20 214
+freecam view -129 20 226
+wait 20
+freecam view -153 20 237
+freecam view -176 20 248
+wait 20
+freecam view -200 20 260
+freecam view -224 20 271
+wait 20
+freecam view -248 20 283
+freecam view -272 20 294
+wait 20
+freecam view -295 20 306
+freecam view -319 20 317
+wait 20
+wait 400
+freecam view -280 50 305
+wait 20
+freecam view -241 50 293
+freecam view -201 50 280
+wait 20
+freecam view -162 50 268
+freecam view -123 50 256
+wait 20
+freecam view -84 50 244
+freecam view -45 50 231
+wait 20
+freecam view -5 50 219
+freecam view 34 50 207
+wait 20
+freecam view 73 50 194
+freecam view 112 50 182
+wait 20
+freecam view 151 50 170
+freecam view 191 50 157
+wait 20
+freecam view 230 50 145
+freecam view 269 50 133
+wait 20
+wait 400
+freecam where
+freecam view 250 20 134
+wait 20
+freecam view 231 20 135
+freecam view 211 20 136
+wait 20
+freecam view 192 20 137
+freecam view 173 20 138
+wait 20
+freecam view 154 20 139
+freecam view 135 20 140
+wait 20
+freecam view 116 20 141
+freecam view 96 20 142
+wait 20
+freecam view 77 20 144
+freecam view 58 20 145
+wait 20
+freecam view 39 20 146
+freecam view 20 20 147
+wait 20
+freecam view 1 20 148
+freecam view -19 20 149
+wait 20
+wait 400
+freecam view -32 5 165
+wait 20
+freecam view -46 5 181
+freecam view -59 5 197
+wait 20
+freecam view -73 5 213
+freecam view -87 5 229
+wait 20
+freecam view -100 5 246
+freecam view -114 5 262
+wait 20
+freecam view -128 5 278
+freecam view -141 5 294
+wait 20
+freecam view -155 5 310
+freecam view -169 5 326
+wait 20
+freecam view -182 5 342
+freecam view -196 5 359
+wait 20
+freecam view -210 5 375
+freecam view -223 5 391
+wait 20
+wait 400
+freecam view -202 5 372
+wait 20
+freecam view -180 5 354
+freecam view -159 5 335
+wait 20
+freecam view -137 5 317
+freecam view -116 5 298
+wait 20
+freecam view -94 5 279
+freecam view -73 5 261
+wait 20
+freecam view -51 5 242
+freecam view -30 5 224
+wait 20
+freecam view -8 5 205
+freecam view 13 5 187
+wait 20
+freecam view 35 5 168
+freecam view 56 5 149
+wait 20
+freecam view 78 5 131
+freecam view 99 5 112
+wait 20
+wait 400
+freecam view 121 5 116
+wait 20
+freecam view 142 5 119
+freecam view 163 5 123
+wait 20
+freecam view 185 5 126
+freecam view 206 5 130
+wait 20
+freecam view 227 5 134
+freecam view 248 5 137
+wait 20
+freecam view 270 5 141
+freecam view 291 5 144
+wait 20
+freecam view 312 5 148
+freecam view 333 5 151
+wait 20
+freecam view 355 5 155
+freecam view 376 5 158
+wait 20
+freecam view 397 5 162
+freecam view 419 5 165
+wait 20
+wait 400
+freecam view 382 20 136
+wait 20
+freecam view 346 20 107
+freecam view 310 20 78
+wait 20
+freecam view 274 20 48
+freecam view 238 20 19
+wait 20
+freecam view 201 20 -10
+freecam view 165 20 -39
+wait 20
+freecam view 129 20 -68
+freecam view 93 20 -98
+wait 20
+freecam view 57 20 -127
+freecam view 21 20 -156
+wait 20
+freecam view -16 20 -185
+freecam view -52 20 -215
+wait 20
+freecam view -88 20 -244
+freecam view -124 20 -273
+wait 20
+wait 400
+freecam view -136 20 -256
+wait 20
+freecam view -148 20 -239
+freecam view -159 20 -222
+wait 20
+freecam view -171 20 -205
+freecam view -183 20 -188
+wait 20
+freecam view -194 20 -171
+freecam view -206 20 -153
+wait 20
+freecam view -218 20 -136
+freecam view -229 20 -119
+wait 20
+freecam view -241 20 -102
+freecam view -253 20 -85
+wait 20
+freecam view -264 20 -68
+freecam view -276 20 -51
+wait 20
+freecam view -288 20 -34
+freecam view -300 20 -17
+wait 20
+wait 400
+freecam view -286 20 -23
+wait 20
+freecam view -272 20 -30
+freecam view -258 20 -37
+wait 20
+freecam view -244 20 -44
+freecam view -231 20 -50
+wait 20
+freecam view -217 20 -57
+freecam view -203 20 -64
+wait 20
+freecam view -189 20 -71
+freecam view -176 20 -77
+wait 20
+freecam view -162 20 -84
+freecam view -148 20 -91
+wait 20
+freecam view -134 20 -98
+freecam view -120 20 -104
+wait 20
+freecam view -107 20 -111
+freecam view -93 20 -118
+wait 20
+wait 400
+freecam view -104 5 -100
+wait 20
+freecam view -116 5 -83
+freecam view -127 5 -66
+wait 20
+freecam view -138 5 -48
+freecam view -150 5 -31
+wait 20
+freecam view -161 5 -13
+freecam view -173 5 4
+wait 20
+freecam view -184 5 21
+freecam view -195 5 39
+wait 20
+freecam view -207 5 56
+freecam view -218 5 74
+wait 20
+freecam view -229 5 91
+freecam view -241 5 108
+wait 20
+freecam view -252 5 126
+freecam view -264 5 143
+wait 20
+wait 400
+freecam where
+freecam view -251 20 173
+wait 20
+freecam view -238 20 204
+freecam view -226 20 234
+wait 20
+freecam view -213 20 264
+freecam view -201 20 294
+wait 20
+freecam view -188 20 324
+freecam view -175 20 354
+wait 20
+freecam view -163 20 384
+freecam view -150 20 415
+wait 20
+freecam view -137 20 445
+freecam view -125 20 475
+wait 20
+freecam view -112 20 505
+freecam view -100 20 535
+wait 20
+freecam view -87 20 565
+freecam view -74 20 595
+wait 20
+wait 400
+freecam view -59 5 556
+wait 20
+freecam view -44 5 516
+freecam view -30 5 476
+wait 20
+freecam view -15 5 436
+freecam view 0 5 396
+wait 20
+freecam view 15 5 356
+freecam view 30 5 317
+wait 20
+freecam view 45 5 277
+freecam view 60 5 237
+wait 20
+freecam view 75 5 197
+freecam view 90 5 157
+wait 20
+freecam view 105 5 117
+freecam view 120 5 78
+wait 20
+freecam view 135 5 38
+freecam view 150 5 -2
+wait 20
+wait 400
+freecam view 155 50 35
+wait 20
+freecam view 161 50 72
+freecam view 166 50 109
+wait 20
+freecam view 171 50 146
+freecam view 177 50 183
+wait 20
+freecam view 182 50 220
+freecam view 187 50 257
+wait 20
+freecam view 193 50 295
+freecam view 198 50 332
+wait 20
+freecam view 204 50 369
+freecam view 209 50 406
+wait 20
+freecam view 214 50 443
+freecam view 220 50 480
+wait 20
+freecam view 225 50 517
+freecam view 230 50 554
+wait 20
+wait 400
+freecam view 206 5 512
+wait 20
+freecam view 182 5 471
+freecam view 158 5 429
+wait 20
+freecam view 133 5 388
+freecam view 109 5 346
+wait 20
+freecam view 85 5 305
+freecam view 61 5 263
+wait 20
+freecam view 37 5 221
+freecam view 12 5 180
+wait 20
+freecam view -12 5 138
+freecam view -36 5 97
+wait 20
+freecam view -60 5 55
+freecam view -84 5 13
+wait 20
+freecam view -109 5 -28
+freecam view -133 5 -70
+wait 20
+wait 400
+freecam view -119 5 -44
+wait 20
+freecam view -105 5 -19
+freecam view -92 5 7
+wait 20
+freecam view -78 5 32
+freecam view -64 5 57
+wait 20
+freecam view -50 5 83
+freecam view -37 5 108
+wait 20
+freecam view -23 5 134
+freecam view -9 5 159
+wait 20
+freecam view 5 5 184
+freecam view 18 5 210
+wait 20
+freecam view 32 5 235
+freecam view 46 5 261
+wait 20
+freecam view 60 5 286
+freecam view 73 5 312
+wait 20
+wait 400
+freecam view 71 20 270
+wait 20
+freecam view 70 20 228
+freecam view 68 20 186
+wait 20
+freecam view 66 20 144
+freecam view 64 20 102
+wait 20
+freecam view 62 20 60
+freecam view 60 20 18
+wait 20
+freecam view 58 20 -24
+freecam view 57 20 -65
+wait 20
+freecam view 55 20 -107
+freecam view 53 20 -149
+wait 20
+freecam view 51 20 -191
+freecam view 49 20 -233
+wait 20
+freecam view 47 20 -275
+freecam view 45 20 -317
+wait 20
+wait 400
+freecam view 35 5 -289
+wait 20
+freecam view 24 5 -261
+freecam view 14 5 -234
+wait 20
+freecam view 3 5 -206
+freecam view -7 5 -178
+wait 20
+freecam view -18 5 -151
+freecam view -29 5 -123
+wait 20
+freecam view -39 5 -95
+freecam view -50 5 -68
+wait 20
+freecam view -60 5 -40
+freecam view -71 5 -12
+wait 20
+freecam view -82 5 15
+freecam view -92 5 43
+wait 20
+freecam view -103 5 71
+freecam view -113 5 98
+wait 20
+wait 400
+freecam view -101 5 111
+wait 20
+freecam view -88 5 124
+freecam view -75 5 137
+wait 20
+freecam view -63 5 149
+freecam view -50 5 162
+wait 20
+freecam view -37 5 175
+freecam view -24 5 188
+wait 20
+freecam view -12 5 201
+freecam view 1 5 213
+wait 20
+freecam view 14 5 226
+freecam view 26 5 239
+wait 20
+freecam view 39 5 252
+freecam view 52 5 264
+wait 20
+freecam view 64 5 277
+freecam view 77 5 290
+wait 20
+wait 400
+freecam where
+freecam view 55 50 258
+wait 20
+freecam view 32 50 226
+freecam view 10 50 194
+wait 20
+freecam view -12 50 162
+freecam view -35 50 130
+wait 20
+freecam view -57 50 98
+freecam view -79 50 66
+wait 20
+freecam view -101 50 34
+freecam view -124 50 2
+wait 20
+freecam view -146 50 -30
+freecam view -168 50 -62
+wait 20
+freecam view -191 50 -94
+freecam view -213 50 -126
+wait 20
+freecam view -235 50 -158
+freecam view -257 50 -190
+wait 20
+wait 400

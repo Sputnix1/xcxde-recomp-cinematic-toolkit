@@ -32,6 +32,8 @@
 #include "appendage_glyph.h"
 #include "vk_exec.h"
 #include "vk_upscale.h"
+#include "fc_capture.h"
+#include "freecam_probe.h"
 #include "platform/platform.h"
 
 #define MAX_BINDINGS 128
@@ -2449,6 +2451,8 @@ static int prepare_draw(VkExec *ex, int prim, int32_t count, int restart, uint32
         scene_camera_note_draw(ex->ubo[0][0].addr, ex->ubo[0][0].size,
                                __atomic_load_n(&gfx_counters.frames, __ATOMIC_RELAXED));
     vk_upscale_draw(ex, count);   // the scene camera and the jitter (vk_upscale.c)
+    if (fc_probe_on) fc_probe_draw(ex);   // freecam RE probe (freecam_probe.c)
+    if (fc_capture_watch || fc_view_watch) fc_capture_draw(ex);   // smooth capture, the overlay's camera (fc_capture.c)
     vk_mvsurvey_draw(ex);
     vk_mvprev_draw(ex);
     record_fixed(ex);

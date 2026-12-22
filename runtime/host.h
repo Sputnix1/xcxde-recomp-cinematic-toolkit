@@ -440,6 +440,7 @@ void frame_step_init(void);                                // after rt_patches_i
 int frame_step_realtime(void);                             // the real-time step is on: presents ignore the interval
 int frame_rate_paced(void);                                // XCX: the game runs at the frame limit (frame_rate.c)
 uint64_t frame_step_cap_ns(void);                          // with the real-time step: the shortest frame in ns
+void frame_step_fixed(double seconds);                     // smooth capture: every frame steps this long; 0 off
 double frame_step_limit_hz(void);                         // the frame rate the limit gives (overlay); 0 unknown
 // Restarts the game (the F1 Mods tab's Restart now): starts a copy that waits for this process to end, then closes
 // the window as Quit game does. 0 when the copy could not be started (nothing is closed then). Runs once: later
@@ -471,7 +472,10 @@ int rt_battle_music_available(void);                       // this game build ha
 // ---- day length (day_length.c): XCX_DAY_LENGTH, the game clock's speed
 void rt_day_length_update(void);                           // every present
 int rt_day_length_state(void);                             // 0 not this game build, 2 the clock didn't read as one, 1 on
+// Saves loaded from the in-game menu's Data row (load_menu.c): one more each time it starts the loaded game, any thread
+uint32_t rt_load_menu_loads(void);
 double rt_day_length_hours(void);                          // the time of day in hours [0, 24), -1 without the clock
+double rt_day_length_speed(void);                          // any thread: the clock speed, 1 the game's, 0 stopped
 void rt_dawn_dusk_init(void);                              // after rt_patches_init: its four sets off, page neutral
 void rt_dawn_dusk_update(void);                            // every present: Dawn and dusk, Night darkness (dawn_dusk.c)
 

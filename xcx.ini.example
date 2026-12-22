@@ -368,3 +368,30 @@
 # Freeze report: crash.txt (kind freeze) when no frame is presented for this many seconds while the window is visible
 # and in focus; the game keeps running. 0 to 120, 0 off.
 # freeze_report = 15
+
+[freecam]
+# Cinematic free camera (F3) of the XCX Cinematic Toolkit, for recording footage.
+# freecam = 1
+# Base flight speed in game units per second.
+# freecam_speed = 8
+# Mouse look sensitivity.
+# freecam_sens = 1
+# Hide the game's HUD (minimap, prompts, the game's menus) while the freecam is on.
+# freecam_hide_hud = 1
+# Hide the freecam panels while a sequence plays.
+# freecam_hide_ui_play = 1
+# With the panels shown, the game picture moves to the top-left and the panels take the rest of the window.
+# freecam_dock = 1
+# Size of the freecam panels' text and controls (0.2 to 2).
+# freecam_ui_scale = 1
+# With the panels shown and nothing playing, draw the sequence's path and a camera ghost at each key of the edited shot.
+# freecam_ghosts = 1
+# With them, the paths of the other shots, dimmed.
+# freecam_ghosts_others = 1
+# With them, a small camera marker along the path every this many seconds (0.1 to 5), turned as playback aims there.
+# freecam_marker_interval = 0.5
+# Smooth capture (the timeline's Record button): the folder its pictures go to, one subfolder per sequence.
+# Unset: the captures folder beside xcx.exe.
+# freecam_capture_dir =
+# Save each captured frame as a PNG (0: only the fixed step, for a screen recorder).
+# freecam_capture_png = 1

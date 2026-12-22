@@ -43,6 +43,7 @@
 #include "creator_layout.h"
 #include "pii_mask.h"
 #include "state_log.h"
+#include "freecam.h"
 #include "test_hooks.h"
 
 #define MAX_MODULES 16
@@ -1340,6 +1341,7 @@ int main(int argc, char **argv) {
     if (!mode) run_marker_check();   // after log_open: the logs have moved, xcx.1.log is the run before
     test_hooks_init();   // after the settings and the log: whether any test key is set (test_hooks.h)
     if (TEST_HOOKS_ON() && test_key_set("XCX_TEST_CREATOR_LAYOUT")) creator_layout_want(1);   // docs/creator-layout.md
+    freecam_test_init();   // the plan's freecam lines, with the test hooks on
     if (!mode) {
         profile_fallback(&cfg);
         cfg.boot = cfg.seconds > 0;   // --seconds starts the game like --boot, with its checkpoints

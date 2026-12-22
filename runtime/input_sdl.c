@@ -6,6 +6,7 @@
 // The capture follows the Win32 back end's rules (input_win.c): captured while the window has the focus, the mouse
 // camera is on and no text entry or menu is open; Esc releases it until a click in the window (and closing the menu
 // opened by that Esc gives it back); losing the focus releases it until the window has the focus again.
+#include <math.h>
 #include <string.h>
 
 #include <SDL3/SDL.h>
@@ -13,6 +14,7 @@
 #include "host.h"
 #include "input.h"
 #include "input_map.h"
+#include "ui/freecam_ui.h"
 #include "input_sdl.h"
 #include "input_wsys.h"
 #include "platform/platform.h"
@@ -22,6 +24,8 @@ static volatile uint8_t key_held[KEY_COUNT], intent_held[KEY_COUNT];
 static volatile int32_t esc_held, f8_held, f12_held, lctrl_held, rctrl_held, focused;
 static volatile int32_t intent_dx, intent_dy;
 static volatile int32_t mouse_dx, mouse_dy;   // relative motion since the last ikb_mouse_take, whole counts
+static volatile int32_t fc_dx, fc_dy;         // the same motion for the freecam (ikb_freecam_mouse_take)
+static volatile int32_t fc_wheel;             // vertical wheel motion for the freecam, 1/100 notches
 static float rem_x, rem_y;                    // window thread: the fractions SDL reported beyond them
 static volatile int32_t captured;             // relative mouse mode is on
 enum { CUR_REL = 1, CUR_ESC = 2 };            // as input_win.c: released from the start or by Esc; by Esc
@@ -192,7 +196,8 @@ void input_sdl_event(const SDL_Event *e) {
         if (k) key_held[k] = (uint8_t)down;
         if (k && e->button.which != SDL_TOUCH_MOUSEID && e->button.which != SDL_PEN_MOUSEID)
             intent_held[k] = (uint8_t)down;
-        if (down && (cur_rel & CUR_REL)) plat_xchg32(&cur_rel, 0);   // a click in the window captures again
+        if (freecam_ui_mouse_button(e->button.button == SDL_BUTTON_RIGHT, down)) plat_xchg32(&cur_rel, 0);   // look
+        else if (down && (cur_rel & CUR_REL)) plat_xchg32(&cur_rel, 0);   // a click in the window captures again
         break;
     }
     case SDL_EVENT_MOUSE_MOTION:
@@ -205,14 +210,21 @@ void input_sdl_event(const SDL_Event *e) {
                 if (dx) plat_add32(&intent_dx, dx);
                 if (dy) plat_add32(&intent_dy, dy);
             }
-            if (dx) plat_add32(&mouse_dx, dx);
-            if (dy) plat_add32(&mouse_dy, dy);
+            if (dx) plat_add32(&mouse_dx, dx), plat_add32(&fc_dx, dx);
+            if (dy) plat_add32(&mouse_dy, dy), plat_add32(&fc_dy, dy);
         }
         break;
-    case SDL_EVENT_WINDOW_FOCUS_GAINED:
-        plat_xchg32(&focused, 1);
+    case SDL_EVENT_MOUSE_WHEEL:
+        plat_add32(&fc_wheel, (int32_t)lroundf(e->wheel.y * (e->wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -100 : 100)));
         break;
-    case SDL_EVENT_WINDOW_FOCUS_LOST:
+    case SDL_EVENT_WINDOW_FOCUS_GAINED:
+    case SDL_EVENT_WINDOW_FOCUS_LOST: {   // logged (bounded): text input can make some input methods flip the focus
+        static int logged;
+        if (logged++ < 40) rt_log("input: window focus %s", e->type == SDL_EVENT_WINDOW_FOCUS_GAINED ? "gained" : "lost");
+        if (e->type == SDL_EVENT_WINDOW_FOCUS_GAINED) {
+            plat_xchg32(&focused, 1);
+            break;
+        }
         plat_xchg32(&focused, 0);
         memset((void *)intent_held, 0, sizeof intent_held);
         memset((void *)key_held, 0, sizeof key_held);   // the key-ups go elsewhere
@@ -222,6 +234,7 @@ void input_sdl_event(const SDL_Event *e) {
         plat_xchg32(&lctrl_held, 0);
         plat_xchg32(&rctrl_held, 0);
         break;
+    }
     }
     cursor_apply();
 }
@@ -235,6 +248,12 @@ int ikb_captured(void) { return captured != 0; }
 void ikb_mouse_take(int32_t *dx, int32_t *dy) {
     *dx = plat_xchg32(&mouse_dx, 0);
     *dy = plat_xchg32(&mouse_dy, 0);
+}
+
+void ikb_freecam_mouse_take(int32_t *dx, int32_t *dy, double *wheel) {
+    *dx = plat_xchg32(&fc_dx, 0);
+    *dy = plat_xchg32(&fc_dy, 0);
+    *wheel = plat_xchg32(&fc_wheel, 0) / 100.0;
 }
 
 void ikb_intent_mouse_take(int32_t *dx, int32_t *dy) {

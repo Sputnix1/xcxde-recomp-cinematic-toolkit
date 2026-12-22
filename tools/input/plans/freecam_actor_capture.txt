@@ -1,0 +1,54 @@
+# Damping, actor tracking and picking (runtime/freecam.c plan_aim pickactor/pickat/damping, aim_capture;
+# runtime/fc_player.c; runtime/fc_capture.c): pick a character near the camera (index 1 of "freecam actors": a party
+# member next to the player) as the look-at target with damping 0.4; a click on the middle of the picture ("freecam
+# pickat 0.5 0.5": the ray a click with the panels' Pick actor makes) picks the same character again.
+# Damping on the capture path: a 60-frame capture looking at a keyed point that moves 16 m at a steady speed
+# ("capture ... point"), then the same sequence again; each frame's aim ("freecam: capture aim <frame>: target ...
+# aim ...") trails its target mid-shot, easing in, and the two captures' aim lines are identical (the game runs: the
+# point is keyed, so it moves the same in both).
+# With the game frozen, a 60-frame capture that looks at the picked character, then the same sequence again
+# ("freecam record"): the two captures' aim lines are identical. (Their pictures are not byte for byte: two captures of
+# one sequence without any look-at differ as much, from the game's temporal effects.) Then the sequence is saved and
+# loaded back: its actor is lost, so a capture is refused ("Pick the actor again for shot 1"), also after the freecam
+# goes off and on, while playback still runs; picking again repairs the shot and the capture runs.
+#   python tools/run_game.py <build> --profile <profile copy> --plan tools/input/plans/freecam_actor_capture.txt \
+#       --fast-title --env XCX_FREECAM_CAPTURE_DIR=<folder> --expect "Captured 60 frames" \
+#       --expect "Pick the actor again for shot 1" --reject "not understood"
+nomenu
+world 15
+freecam on
+wait 60
+freecam actors
+freecam pickactor 1
+freecam damping 0.4
+wait 10
+freecam where
+freecam pickat 0.5 0.5
+shot 1-picked
+freecam capture 60 30 point
+wait 30
+freecam record plan-point-again
+wait 30
+freecam freeze on
+freecam capture 60 30 actor
+wait 30
+freecam record plan-actor-again
+wait 30
+freecam reload
+freecam record plan-actor-reloaded
+freecam play
+wait 30
+freecam off
+wait 10
+freecam on
+wait 30
+freecam record plan-actor-after-on
+freecam actors
+freecam pickactor 1
+freecam where
+freecam record plan-actor-repicked
+wait 30
+freecam freeze off
+freecam mode free
+freecam off
+wait 10

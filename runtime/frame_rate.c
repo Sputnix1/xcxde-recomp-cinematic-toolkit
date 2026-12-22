@@ -82,6 +82,13 @@ static int xcx_rate = -2;
 static _Atomic uint32_t *xcx_words;
 static int xcx_cut;   // a cutscene runs at 30 fps: the step stays 1/30 s
 
+// Smooth capture (fc_capture.c through freecam.c freecam_set_fixed_step; spec section 6): while set, every frame
+// steps exactly this many seconds instead of the measured average, so a slow frame neither steps the game further
+// (the real-time catch-up, up to STEP_MAX_S) nor shortens the next ones: slow frames cost wall time, not motion. The
+// pacer still holds frames to the limit. A cutscene keeps its own 1/30 s step (capture waits through it).
+static volatile double fixed_s;
+void frame_step_fixed(double seconds) { fixed_s = seconds > 0 ? seconds : 0; }
+
 static void xcx_rate_store(double hz, double fps) {   // hz: the game's vsync rate; fps: frames per second shown
     static double stored, stored_fps;
     if (hz == stored && fps == stored_fps) return;
@@ -242,7 +249,9 @@ uint64_t frame_step_cap_ns(void) {
     if (xcx_words) {   // every frame: the cutscene state, and for "display" the window's measured rate, which settles late
         int cut = hz > 30 && xcx_cutscene();
         if (cut != xcx_cut) sample_count = sample_next = 0;   // the average starts again at the new rate
+        double fixed = fixed_s;
         if (cut) xcx_rate_store(60, 30);
+        else if (fixed > 0) xcx_rate_store(1 / fixed, 1 / fixed);
         else if (xcx_cut || !sample_count) xcx_rate_store(hz, hz);   // until frame_step_present has samples again
         xcx_cut = cut;
         xcx_interval_store(cut ? 2 : 1);
@@ -355,7 +364,13 @@ static void world_clock(double dt, double step) {
 void frame_step_present(uint64_t display_ns, int interval) {
     frame_limit_live();
     double step = 0, dt = last_ns ? (double)(display_ns - last_ns) * 1e-9 : 0;
-    if ((step_word || xcx_words) && last_ns) {
+    double fixed = fixed_s;
+    if ((step_word || xcx_words) && fixed > 0) {   // smooth capture: the fixed step, and the average starts again after it
+        sample_count = sample_next = 0;
+        step = fixed;
+        if (step_word) step_store((float)step);
+        else if (!xcx_cut) xcx_rate_store(1 / step, 1 / step);
+    } else if ((step_word || xcx_words) && last_ns) {
         if (dt > STEP_RESET_S || dt < 0.001) {
             sample_count = sample_next = 0;
         } else {

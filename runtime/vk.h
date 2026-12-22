@@ -554,4 +554,10 @@ void vk_pipeline_shutdown(void);           // waits for background builds, saves
                                            // cache; before vk_shutdown
 int vk_pipeline_selftest(void);            // one graphics and one compute pipeline from census shaders; 0 on success
 
+// The freecam's depth of field (vk_bokeh.c): any thread. While on it replaces the XCX_BOKEH preset with a blur that
+// starts at focus_m metres (fc_math.h fc_dof_look), strength 0..1 scaling its radius (0: no blur at all); off gives the
+// preset back. Taken at the start of each replayed frame. A smooth capture's frames take theirs from its table instead
+// (fc_capture.h fc_capture_dof).
+void vk_bokeh_override(int on, float focus_m, float strength);
+
 #include "vk_rec.h"   // last: its macros route the vkCmd* calls of every file that includes vk.h

@@ -15,6 +15,9 @@
 #include "cfg.h"
 #include "cheats.h"
 #include "host.h"
+#include "freecam.h"
+#include "freecam_fly.h"
+#include "ui/freecam_ui.h"
 #include "input.h"
 #include "input_glyphs.h"
 #include "input_map.h"
@@ -661,14 +664,22 @@ static void poll_merged(uint64_t *buttons, int32_t *lx, int32_t *ly, int32_t *rx
             }
             was_captured = cap;
             for (int k = 1; k < KEY_COUNT; k++) glyph_sample.keys[k] = down[k] && ikb_intent_down(k);
-            b |= input_map_buttons(down);
+            // The freecam flies on the keyboard and mouse while the gamepad drives the player (freecam_fly.h fc_kb_gate).
+            static int kb_latched;
+            int any = 0;
+            for (int k = 1; k < KEY_COUNT && !any; k++) any = down[k];
             int32_t k[2];
-            input_map_stick(down, 0, k);
-            pick(&sl[0], &sl[1], k[0], k[1]);
-            input_map_stick(down, 1, k);
-            pick(&sr[0], &sr[1], k[0], k[1]);
-            mouse_camera(k);
-            pick(&sr[0], &sr[1], k[0], k[1]);
+            if (fc_kb_gate(&kb_latched, fc_keyboard_owned(freecam_on(), freecam_suspended()), any)) {
+                b |= input_map_buttons(down);
+                input_map_stick(down, 0, k);
+                pick(&sl[0], &sl[1], k[0], k[1]);
+                input_map_stick(down, 1, k);
+                pick(&sr[0], &sr[1], k[0], k[1]);
+                mouse_camera(k);
+                pick(&sr[0], &sr[1], k[0], k[1]);
+            } else {
+                mouse_camera(k);   // drained, so motion made while flying does not turn the game camera afterwards
+            }
         }
     }
     glyph_sample.active = state > 0 && ikb_foreground() && !menu_is_open() && !g_block && !g_menu;
@@ -714,7 +725,7 @@ static void poll_merged(uint64_t *buttons, int32_t *lx, int32_t *ly, int32_t *rx
 int input_cursor_allowed(void) {
     const char *in = cfg_get("XCX_INPUT");
     // XCX_FAKE_PAD: a test window never captures the person's mouse (it ignores the mouse anyway)
-    return g_block != 1 && g_menu != 1 && mouse_sens_get() > 0 && !(in && !strcmp(in, "none")) &&
+    return g_block != 1 && g_menu != 1 && mouse_sens_get() > 0 && !(in && !strcmp(in, "none")) && !freecam_ui_cursor_free() &&
            !(TEST_HOOKS_ON() && input_fake_pad_on());
 }
 

@@ -22,6 +22,7 @@
 #include <string.h>
 
 #include "cfg.h"
+#include "fc_capture.h"
 #include "flight.h"
 #include "gfx.h"
 #include "host.h"
@@ -66,6 +67,7 @@ static void present_main(void *arg) {
         plat_cond_broadcast(&pcv);
         plat_mutex_unlock(&pl);
         if (flight_on) vk_thumbs_frame(j.frame);
+        fc_capture_present_frame(j.frame);   // smooth capture: which frame this present shows (fc_capture.c)
         vk_hdr_use_scene(j.scene, j.scene_fmt);
         vk_present_blit(j.image, VK_IMAGE_LAYOUT_GENERAL, j.format, j.w, j.h, j.has_crop ? j.crop : NULL);
         uint64_t f = vk_sync_submit(NULL, 0);   // a timeline value after the blit: deferred destruction waits for the blit too
@@ -113,6 +115,7 @@ void vk_present_drain(void) {
 static void present_image(const tex_t *t, const int crop[4], uint64_t at_ns, uint64_t queued, uint64_t frame,
                           uint64_t value) {
     static volatile int32_t n_skipped;
+    fc_capture_rendered(frame);   // after the frame's draws: the camera they showed (fc_capture.c)
     vk_exec_frame_log(t, frame);
     vk_upscale_frame();
     vk_exec_hide_ui_frame();

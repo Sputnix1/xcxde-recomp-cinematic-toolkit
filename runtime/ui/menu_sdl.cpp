@@ -13,6 +13,7 @@ extern "C" {
 #include "input.h"
 #include "input_sdl.h"
 #include "ui/menu.h"
+#include "ui/freecam_ui.h"
 }
 
 static ImGuiKey key_of(SDL_Scancode sc) {
@@ -39,9 +40,52 @@ static ImGuiKey key_of(SDL_Scancode sc) {
     }
 }
 
+// The cursor shape the freecam's panels ask for (a resize arrow over a clip's edge): set on each mouse motion, the
+// shape lags the layout by a frame at most. SDL keeps the system cursors for the process's lifetime.
+static void fc_cursor(void) {
+    static int shown = 0;
+    int want = freecam_ui_cursor();
+    if (want == shown) return;
+    SDL_SystemCursor sys = SDL_SYSTEM_CURSOR_DEFAULT;
+    switch (want) {
+    case ImGuiMouseCursor_TextInput: sys = SDL_SYSTEM_CURSOR_TEXT; break;
+    case ImGuiMouseCursor_ResizeAll: sys = SDL_SYSTEM_CURSOR_MOVE; break;
+    case ImGuiMouseCursor_ResizeNS: sys = SDL_SYSTEM_CURSOR_NS_RESIZE; break;
+    case ImGuiMouseCursor_ResizeEW: sys = SDL_SYSTEM_CURSOR_EW_RESIZE; break;
+    case ImGuiMouseCursor_Hand: sys = SDL_SYSTEM_CURSOR_POINTER; break;
+    case ImGuiMouseCursor_NotAllowed: sys = SDL_SYSTEM_CURSOR_NOT_ALLOWED; break;
+    default: break;
+    }
+    static SDL_Cursor *made[SDL_SYSTEM_CURSOR_COUNT];
+    if (!made[sys]) made[sys] = SDL_CreateSystemCursor(sys);
+    if (made[sys] && SDL_SetCursor(made[sys])) shown = want;
+}
+
 extern "C" void menu_sdl_event(const SDL_Event *e) {
     float d = (float)gfx_window_sdl_density();
     bool text = menu_text_active(), ui = text || menu_is_open();   // ui: the mouse goes to the menu or the entry
+    bool fc = !ui && freecam_ui_visible();   // the freecam's panels: the mouse, and the keys while they type
+    if (fc && freecam_ui_wants_keyboard()) {   // a panel field is typed into: the keys and text are its own,
+        if (e->type == SDL_EVENT_TEXT_INPUT) {  // Esc included (it cancels the edit, not open the menu)
+            menu_event_text(e->text.text);
+            return;
+        }
+        if ((e->type == SDL_EVENT_KEY_DOWN || e->type == SDL_EVENT_KEY_UP) && e->key.scancode != SDL_SCANCODE_F1) {
+            if (ImGuiKey k = key_of(e->key.scancode)) menu_event_key(k, e->type == SDL_EVENT_KEY_DOWN);
+            return;
+        }
+    }
+    // Every release goes to the panels while they show, typing or not: the Enter that ends an edit comes up after
+    // the field let go of the keyboard, and a release ImGui never saw leaves the key held there, repeating
+    if (fc && e->type == SDL_EVENT_KEY_UP)
+        if (ImGuiKey k = key_of(e->key.scancode)) menu_event_key(k, 0);
+    // Ctrl and Shift held go to them too (Ctrl+click types into a drag field, Shift+click adds to a selection); the
+    // game reads the keyboard through input_sdl.c either way
+    if (fc && e->type == SDL_EVENT_KEY_DOWN && !e->key.repeat &&
+        (e->key.scancode == SDL_SCANCODE_LCTRL || e->key.scancode == SDL_SCANCODE_RCTRL ||
+         e->key.scancode == SDL_SCANCODE_LSHIFT || e->key.scancode == SDL_SCANCODE_RSHIFT))
+        menu_event_key(key_of(e->key.scancode), 1);
+    ui = ui || fc;
     if (text) {   // a text entry (swkbd_sdl.c): every key and the typed text go to it, nothing toggles
         if (e->type == SDL_EVENT_TEXT_INPUT) {
             menu_event_text(e->text.text);
@@ -71,6 +115,7 @@ extern "C" void menu_sdl_event(const SDL_Event *e) {
         if (ImGuiKey k = key_of(e->key.scancode)) menu_event_key(k, e->type == SDL_EVENT_KEY_DOWN);
         return;
     case SDL_EVENT_MOUSE_MOTION:
+        fc_cursor();
         if (ui) menu_event_mouse_pos(e->motion.x * d, e->motion.y * d);
         return;
     case SDL_EVENT_MOUSE_BUTTON_DOWN:
@@ -88,6 +133,12 @@ extern "C" void menu_sdl_event(const SDL_Event *e) {
         return;
     case SDL_EVENT_WINDOW_FOCUS_GAINED:
     case SDL_EVENT_WINDOW_FOCUS_LOST:
+        // Not for the freecam's panels: a focus flip while a field starts editing (text input on X11 input methods)
+        // would end the edit, and losing the window's focus costs them nothing.
+        if (!menu_is_open() && !text) {
+            if (fc && e->type == SDL_EVENT_WINDOW_FOCUS_LOST) menu_event_release_keys();   // their key-ups go elsewhere
+            return;
+        }
         menu_event_focus(e->type == SDL_EVENT_WINDOW_FOCUS_GAINED);
         return;
     }

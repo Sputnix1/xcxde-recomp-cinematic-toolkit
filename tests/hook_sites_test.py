@@ -20,6 +20,7 @@ import battle_results  # noqa: E402
 import battle_music  # noqa: E402
 import hook_checks  # noqa: E402
 import render_lists  # noqa: E402
+import freecam  # noqa: E402
 import mod_state  # noqa: E402
 import native_ui  # noqa: E402
 import regions  # noqa: E402
@@ -215,6 +216,26 @@ class HookSites(unittest.TestCase):
     def test_render_lists(self):
         self.check(render_lists)
         self.mismatch(render_lists)
+
+    def test_freecam(self):
+        self.check(freecam)
+        self.mismatch(freecam)
+
+    def test_freecam_entries(self):
+        # the frame update, the camera update and the controller's set-look-at each call their runtime function
+        mod = FakeModule(freecam)
+        self.assertEqual(freecam.entry(mod, BASE + 0x1e287c), 'rt_freecam_frame(c);')
+        self.assertEqual(freecam.entry(mod, BASE + 0xa17c6c), 'rt_freecam_camera(c);')
+        self.assertEqual(freecam.entry(mod, BASE + 0xa18618), 'rt_freecam_lookat(c);')
+        self.assertEqual(freecam.entry(mod, BASE + 0xa1f1a0), 'if (rt_xcx_hud_draw(c, 0x7000a1f1a0ull)) return;')
+        self.assertEqual(freecam.entry(mod, BASE + 0xa1f218), 'if (rt_xcx_hud_draw(c, 0x7000a1f218ull)) return;')
+        self.assertEqual(freecam.entry(mod, BASE + 0xa18620), '')
+
+    def test_freecam_patch_on_hooked_entry(self):
+        class Table:
+            sites = {'main': {0xa18618: []}}
+        with self.assertRaises(ValueError):
+            freecam.validate_patches(Table())
 
 
 if __name__ == '__main__':

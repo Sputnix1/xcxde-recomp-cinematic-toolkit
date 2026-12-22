@@ -37,6 +37,7 @@ void menu_event_mouse_pos(float x, float y);
 void menu_event_mouse_button(int button, int down);   // 0 left, 1 right, 2 middle
 void menu_event_wheel(float dx, float dy);
 void menu_event_focus(int focused);
+void menu_event_release_keys(void);   // every key ImGui holds goes up (the window lost the focus)
 void menu_event_text(const char *utf8);   // typed text (SDL_EVENT_TEXT_INPUT)
 
 // ---- the text entry (swkbd_sdl.c), any thread: while one is up the overlay shows a text field over the game instead of
