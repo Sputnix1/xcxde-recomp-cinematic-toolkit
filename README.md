@@ -1,5 +1,13 @@
 # XCX Recomp
 
+> [!NOTE]
+> **This is the XCX Cinematic Toolkit**, an unofficial fork of [XCX Recomp](https://github.com/jmars125/xcx-recomp)
+> that adds a free camera and a keyframe sequencer for recording cinematic footage. It is a work in progress and is
+> not made or supported by the XCX Recomp team: report toolkit problems here, not to them. No game files are
+> included. What it adds, and how to build it: [cinematic/README.md](cinematic/README.md). XCX Recomp's own
+> README follows unchanged.
+
+
 <a href="https://recomplauncher.com/game/xcx-recomp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
 **XCX Recomp** is a static recompilation of *Xenoblade Chronicles X: Definitive Edition* (Nintendo Switch, 2025) into a native Windows x86-64 application ([docs/architecture.md](docs/architecture.md)). It is a fork of [TotK Recomp](https://github.com/valentderah/totk-pc-recomp) by Valiantsin Dzerakh.

@@ -86,7 +86,7 @@ Softens what is far away while you play, with disc-shaped bokeh on far lights, s
   into it; Soft blurs it too.
 - **Clouds:** Sharp (default) keeps the clouds sharp, also over far land; Soft blurs them.
 
-The freecam's depth of field (its focus and strength, docs/superpowers/specs/2026-12-01-freecam-design.md) always
+The freecam's depth of field (its focus and strength, cinematic/docs/design/2026-12-01-freecam-design.md) always
 blurs the sky and the clouds, whatever these two rows say: the sky counts as infinitely far, so it softens like any
 distant object, and no sharp outline is left round a blurred object in front of it.
 

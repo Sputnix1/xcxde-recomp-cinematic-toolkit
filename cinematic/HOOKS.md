@@ -52,3 +52,4 @@ When moving to a newer upstream: merge, fix the conflicts, change the line above
 | `docs/effects.md` | hook | - | The freecam's depth of field always blurs the sky. |
 | `docs/testing.md` | hook | - | The test plans' freecam lines. |
 | `xcx.ini.example` | hook | - | The `[freecam]` settings. |
+| `README.md` | hook | - | A note on top that this is the toolkit, an unofficial fork. |
