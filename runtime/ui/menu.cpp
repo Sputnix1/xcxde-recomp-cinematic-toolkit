@@ -187,6 +187,7 @@ static void drain_events(ImGuiIO &io) {
             // into a drag field, Shift+click adds to a selection)
             if (e.a == ImGuiKey_LeftCtrl) io.AddKeyEvent(ImGuiMod_Ctrl, e.b != 0);
             if (e.a == ImGuiKey_LeftShift) io.AddKeyEvent(ImGuiMod_Shift, e.b != 0);
+            if (e.a == ImGuiKey_LeftAlt) io.AddKeyEvent(ImGuiMod_Alt, e.b != 0);   // AltGr's characters on Windows
             break;
         case EV_POS: io.AddMousePosEvent(e.x, e.y); break;
         case EV_BUTTON: io.AddMouseButtonEvent(e.a, e.b != 0); break;

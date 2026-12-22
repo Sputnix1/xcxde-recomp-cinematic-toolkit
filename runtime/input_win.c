@@ -18,6 +18,7 @@
 #include "vk.h"
 // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
 #include "fc_win.h"
+#include "freecam.h"
 #include "ui/freecam_ui.h"
 
 // Win32 virtual key of a key id (the one place that knows them), 0 for an id without a key.
@@ -168,6 +169,12 @@ int input_window_msg(HWND h, UINT m, WPARAM w, LPARAM l, LRESULT *res) {
     case WM_SYSCOMMAND:   // Alt pressed alone would enter the window menu loop, which stalls the game: Alt is a game key
         if ((w & 0xFFF0) == SC_KEYMENU && l == 0) { *res = 0; return 1; }
         break;
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
+    // Alt with a letter (the freecam's slower flight with W A S D, Alt+I) makes WM_SYSCHAR, which DefWindowProc turns
+    // into a menu shortcut and, with no menu, the system's warning sound; while the freecam is on it is swallowed
+    case WM_SYSCHAR:
+        if (freecam_on()) { *res = 0; return 1; }
+        break;
     case WM_KEYDOWN:   // Esc is unbound in the game layout: it releases the cursor and opens the menu (menu_window_msg)
         if (w == VK_ESCAPE && !(cur_rel & CUR_REL)) { cur_rel_update(rel_esc); cursor_update(h); }
         break;
@@ -175,8 +182,15 @@ int input_window_msg(HWND h, UINT m, WPARAM w, LPARAM l, LRESULT *res) {
     // The right button over the picture with the freecam's panels shown looks around while held, as in input_sdl.c
     case WM_RBUTTONDOWN: case WM_RBUTTONUP:
         if (freecam_ui_mouse_button(1, m == WM_RBUTTONDOWN)) {
-            if (m == WM_RBUTTONDOWN) SetCapture(h);   // the release still comes here when the cursor leaves
-            else ReleaseCapture();
+            // cursor_update confines the cursor to the window while the look lasts, so the release comes here. The
+            // cursor hides at once (WM_SETCURSOR waits for a move) and comes back where the look started.
+            static POINT at;
+            if (m == WM_RBUTTONDOWN) {
+                GetCursorPos(&at);
+                SetCursor(NULL);
+            } else {
+                SetCursorPos(at.x, at.y);
+            }
             cur_rel_update(rel_clear);
             cursor_update(h);
             break;
@@ -198,6 +212,8 @@ int input_window_msg(HWND h, UINT m, WPARAM w, LPARAM l, LRESULT *res) {
         cursor_update(h);
         break;
     case WM_SETFOCUS: case WM_KILLFOCUS: case WM_SIZE: case WM_MOVE:
+        // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
+        if (m == WM_KILLFOCUS) freecam_ui_mouse_button(1, 0);   // a right-button look ends: its release goes elsewhere
         cursor_update(h);
         break;
     case WM_ENTERSIZEMOVE:

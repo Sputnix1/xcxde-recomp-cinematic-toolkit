@@ -25,4 +25,7 @@ in the open world.
 | 14 | With the freecam on, check the HUD | The minimap and prompts are gone; F3 off brings them back. |
 | 15 | Set a 60-frame sequence and press Record | The panels hide, then the status line says 60 frames were captured; the capture folder holds `f000000.png` to `f000059.png`, without gaps. |
 | 16 | Quit the game and start it again | It starts normally, the settings in `[freecam]` are kept, and the saved sequence loads. |
-| 17 | With the freecam never turned on, play for a few minutes | The game behaves exactly as XCX Recomp's own build. |
+| 17 | With the freecam on, fly slowly with Alt+W, and press Alt+I | No warning sound, also while Alt+W repeats. |
+| 18 | On a keyboard layout with AltGr (German, French, Polish), type `@ € { ł` into the sequence name | All four appear. |
+| 19 | Hold the right button over the picture to look around, press Alt+Tab, release it in the other window, come back | The panels can be clicked again; the cursor is visible and free. |
+| 20 | With the freecam never turned on, play for a few minutes | The game behaves exactly as XCX Recomp's own build. |

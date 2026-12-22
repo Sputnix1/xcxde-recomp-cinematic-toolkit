@@ -80,6 +80,24 @@ class CheckPublish(unittest.TestCase):
         self.assertIn('a.c', out)
         self.assertNotIn('hidden@', out)
 
+    def test_word_on_a_line_starting_with_plus_plus(self):   # in the diff it reads "+++ ...", like a file header
+        self.commit('a.txt', '++ hidden@example.net\n', 'Add a.')
+        rc, out = self.check()
+        self.assertEqual(rc, 1)
+        self.assertIn('a.txt', out)
+
+    def test_word_in_binary_file(self):   # a picture's metadata, say
+        path = self.repo / 'p.png'
+        path.write_bytes(b'\x89PNG\r\n\x1a\n\x00\x00author Secretname\x00\xff')
+        self.git('add', 'p.png')
+        n, e = PUBLIC.rsplit(' <', 1)
+        e = e.rstrip('>')
+        self.git('commit', '-q', '-m', 'Add a picture.', env={'GIT_AUTHOR_NAME': n, 'GIT_AUTHOR_EMAIL': e,
+                                                             'GIT_COMMITTER_NAME': n, 'GIT_COMMITTER_EMAIL': e})
+        rc, out = self.check()
+        self.assertEqual(rc, 1)
+        self.assertIn('p.png', out)
+
     def test_word_in_file_name(self):
         self.commit('notes/Secretname.md', 'x\n', 'Add notes.')
         rc, out = self.check()

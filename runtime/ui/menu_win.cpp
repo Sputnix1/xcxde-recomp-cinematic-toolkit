@@ -37,6 +37,8 @@ static ImGuiKey key_of(WPARAM vk) {
     case VK_NEXT: return ImGuiKey_PageDown;
     case VK_SHIFT: return ImGuiKey_LeftShift;
     case VK_CONTROL: return ImGuiKey_LeftCtrl;
+    // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
+    case VK_MENU: return ImGuiKey_LeftAlt;   // with Ctrl it is AltGr, whose characters ImGui types only when it sees Alt
     case 'Q': return ImGuiKey_Q;   // previous tab
     case 'E': return ImGuiKey_E;   // next tab
     default: return ImGuiKey_None;
@@ -86,7 +88,7 @@ static int fc_panels_msg(UINT m, WPARAM w, LPARAM l, LRESULT *res) {
         if (ImGuiKey k = key_of(w)) menu_event_key(k, 0);
     // Ctrl and Shift held go to them too (Ctrl+click types into a drag field, Shift+click adds to a selection); the
     // game reads the keyboard through input_win.c either way. Bit 30: auto-repeat.
-    if (down && !(l & (1 << 30)) && (w == VK_CONTROL || w == VK_SHIFT)) menu_event_key(key_of(w), 1);
+    if (down && !(l & (1 << 30)) && (w == VK_CONTROL || w == VK_SHIFT || w == VK_MENU)) menu_event_key(key_of(w), 1);
     switch (m) {
     case WM_MOUSEMOVE:
         menu_event_mouse_pos((float)GET_X_LPARAM(l), (float)GET_Y_LPARAM(l));

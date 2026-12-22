@@ -236,6 +236,9 @@ Not fixed, cause not proven. A worker thread walking the map object tree (`main+
 - **The object detail range is a suspect:** it adds its metres to the range tests in both functions (`runtime/objlod.c`),
   so the walk goes into nodes the game would skip. The same flight crashed in 1 of 3 runs at 1000 m and in 0 of 2 at 0.
 - **Not the cause:** the HUD's text pool (its stray write always lands outside the game's memory).
+- **On upstream's newer code (9f267d9, 2026-12-12):** the same flight, three times at the same settings (about seven
+  minutes each), did not crash. Upstream fixed a different map crash there (`runtime/render_lists.c`); with this one at
+  about 1 in 5 before, three clean runs do not show it is gone.
 
 The plan's `freecam view` needs a `freecam ghosts` line first; without it the camera goes to the world's origin. 6.4 km
 from the player the ground under them was unloaded, they fell and the game stayed on its loading screen. Up to 3 km in

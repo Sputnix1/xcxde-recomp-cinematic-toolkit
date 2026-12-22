@@ -26,6 +26,10 @@ When moving to a newer upstream: merge, fix the conflicts, change the line above
 | `runtime/input_sdl.c` | hook | `void ikb_freecam_mouse_take(int32_t *dx, int32_t *dy, double *wheel)` | Mouse look, the wheel and the panels' right button on Linux. |
 | `runtime/input_win.c` | hook | `if (freecam_ui_mouse_button(1, m == WM_RBUTTONDOWN)) {` | Mouse look, the wheel and the panels' right button on Windows. |
 | `runtime/ui/menu_win.cpp` | hook | `static int fc_panels_msg(UINT m, WPARAM w, LPARAM l, LRESULT *res)` | The panels' keys, typed text and cursor shapes on Windows. |
+| `runtime/ui/menu_win.cpp` | hook | `if (fc_panels_msg(m, w, l, res)) return 1;` | Where the panels get the window's messages first. |
+| `runtime/input_win.c` | hook | `InterlockedAdd(&fc_wheel, fc_win_wheel(&fc_wheel_rest, GET_WHEEL_DELTA_WPARAM(w)));` | The freecam's flight speed from the wheel. |
+| `runtime/input_win.c` | hook | `InterlockedAdd(&fc_dx, ri.data.mouse.lLastX);` | The freecam's mouse look from raw motion. |
+| `runtime/input_sdl.c` | hook | `plat_add32(&fc_wheel,` | The same wheel on Linux. |
 | `runtime/input_wsys.h` | hook | `void ikb_freecam_mouse_take(int32_t *dx, int32_t *dy, double *wheel);` | Its declaration. |
 | `runtime/load_menu.c` | hook | `uint32_t rt_load_menu_loads(void)` | Counts loads from the menu, so actor handles from before a load count as lost. |
 | `runtime/main.c` | hook | `freecam_test_init();` | The test plans' freecam lines. |
@@ -53,3 +57,42 @@ When moving to a newer upstream: merge, fix the conflicts, change the line above
 | `docs/testing.md` | hook | - | The test plans' freecam lines. |
 | `xcx.ini.example` | hook | - | The `[freecam]` settings. |
 | `README.md` | hook | - | A note on top that this is the toolkit, an unofficial fork. |
+
+## Marks
+
+How many `cinematic:` marks each file above carries. A merge that loses a marked block fails the test even when
+the row's own call survives; after adding or removing a block, change its count here.
+
+| file | marks |
+|---|---|
+| `recomp/freecam.py` | 1 |
+| `recomp/gen.py` | 5 |
+| `recomp/hook_checks.py` | 2 |
+| `runtime/boot.c` | 2 |
+| `runtime/cfg_rows/freecam.inc` | 1 |
+| `runtime/cfg_rows/test_hooks.inc` | 1 |
+| `runtime/cpu.h` | 1 |
+| `runtime/day_length.c` | 6 |
+| `runtime/frame_rate.c` | 4 |
+| `runtime/gfx_present.c` | 15 |
+| `runtime/host.h` | 3 |
+| `runtime/input.c` | 4 |
+| `runtime/input_sdl.c` | 10 |
+| `runtime/input_win.c` | 8 |
+| `runtime/input_wsys.h` | 1 |
+| `runtime/load_menu.c` | 2 |
+| `runtime/main.c` | 2 |
+| `runtime/nvn_api_cmd.c` | 7 |
+| `runtime/ui/menu.cpp` | 15 |
+| `runtime/ui/menu.h` | 1 |
+| `runtime/ui/menu_sdl.cpp` | 5 |
+| `runtime/ui/menu_win.cpp` | 5 |
+| `runtime/vk.h` | 1 |
+| `runtime/vk_backend.c` | 3 |
+| `runtime/vk_bokeh.c` | 16 |
+| `runtime/vk_exec.c` | 3 |
+| `runtime/vk_exec_draw.c` | 2 |
+| `tests/hook_sites_test.py` | 2 |
+| `tests/test_hooks_gate_test.py` | 2 |
+| `tools/build_game.py` | 5 |
+| `tools/ci_tests.py` | 1 |

@@ -240,6 +240,8 @@ void input_sdl_event(const SDL_Event *e) {
         plat_xchg32(&f12_held, 0);
         plat_xchg32(&lctrl_held, 0);
         plat_xchg32(&rctrl_held, 0);
+        // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
+        freecam_ui_mouse_button(1, 0);   // a right-button look ends: its release goes to the other window
         break;
     }
     // cinematic: the XCX Cinematic Toolkit (cinematic/HOOKS.md)
